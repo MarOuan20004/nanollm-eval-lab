@@ -1,0 +1,133 @@
+{
+  "timestamp_utc": "2026-11-15T03:48:05.687440+00:00",
+  "date_ymd": "20261115",
+  "client_mode": "mock",
+  "nli_model_id": "MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c",
+  "elapsed_seconds": 123.72,
+  "base_summary": {
+    "num_queries": 50,
+    "citation_precision": 0.74,
+    "citation_recall": 0.78,
+    "citation_f1": 0.7533,
+    "groundedness_score_all": 0.74,
+    "groundedness_score_answered": 0.5806,
+    "total_entailed_sentences": 20,
+    "total_contradicted_sentences": 15,
+    "abstention_accuracy": 0.78,
+    "by_category": {
+      "answerable": {
+        "count": 20.0,
+        "citation_f1": 0.9333,
+        "groundedness_score": 0.9,
+        "abstention_accuracy": 1.0
+      },
+      "unanswerable_empty_context": {
+        "count": 15.0,
+        "citation_f1": 0.6667,
+        "groundedness_score": 0.6667,
+        "abstention_accuracy": 0.6667
+      },
+      "tricky_plausible_distractor": {
+        "count": 15.0,
+        "citation_f1": 0.6,
+        "groundedness_score": 0.6,
+        "abstention_accuracy": 0.6
+      }
+    }
+  },
+  "qlora_summary": {
+    "num_queries": 50,
+    "citation_precision": 0.26,
+    "citation_recall": 0.26,
+    "citation_f1": 0.26,
+    "groundedness_score_all": 0.115,
+    "groundedness_score_answered": 0.115,
+    "total_entailed_sentences": 16,
+    "total_contradicted_sentences": 144,
+    "abstention_accuracy": 0.4,
+    "by_category": {
+      "answerable": {
+        "count": 20.0,
+        "citation_f1": 0.0,
+        "groundedness_score": 0.0625,
+        "abstention_accuracy": 1.0
+      },
+      "unanswerable_empty_context": {
+        "count": 15.0,
+        "citation_f1": 0.2,
+        "groundedness_score": 0.3,
+        "abstention_accuracy": 0.0
+      },
+      "tricky_plausible_distractor": {
+        "count": 15.0,
+        "citation_f1": 0.6667,
+        "groundedness_score": 0.0,
+        "abstention_accuracy": 0.0
+      }
+    }
+  },
+  "deltas_qlora_minus_base": {
+    "citation_precision_delta": -0.48,
+    "citation_recall_delta": -0.52,
+    "citation_f1_delta": -0.4933,
+    "groundedness_all_delta": -0.625,
+    "abstention_accuracy_delta": -0.38
+  },
+  "detected_failure_cases": [
+    {
+      "query_id": "Q03",
+      "category": "answerable",
+      "question": "Which ONNX Runtime graph optimization level is enabled for the Cross-Encoder?",
+      "base_answer": "ONNX Runtime is configured with GraphOptimizationLevel.ORT_ENABLE_ALL to fuse attention and normalization kernels [Doc 1]. Additional unverified note [Doc 9].",
+      "invalid_citations": [
+        "doc_hallucinated_999"
+      ],
+      "contradicted_sentences": 1,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "Q08",
+      "category": "answerable",
+      "question": "Which ONNX Runtime graph optimization level is enabled for the Cross-Encoder? (query variant 8)",
+      "base_answer": "ONNX Runtime is configured with GraphOptimizationLevel.ORT_ENABLE_ALL to fuse attention and normalization kernels [Doc 1]. Additional unverified note [Doc 9].",
+      "invalid_citations": [
+        "doc_hallucinated_999"
+      ],
+      "contradicted_sentences": 1,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "Q13",
+      "category": "answerable",
+      "question": "Which ONNX Runtime graph optimization level is enabled for the Cross-Encoder? (query variant 13)",
+      "base_answer": "ONNX Runtime is configured with GraphOptimizationLevel.ORT_ENABLE_ALL to fuse attention and normalization kernels [Doc 1]. Additional unverified note [Doc 9].",
+      "invalid_citations": [
+        "doc_hallucinated_999"
+      ],
+      "contradicted_sentences": 1,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "Q18",
+      "category": "answerable",
+      "question": "Which ONNX Runtime graph optimization level is enabled for the Cross-Encoder? (query variant 18)",
+      "base_answer": "ONNX Runtime is configured with GraphOptimizationLevel.ORT_ENABLE_ALL to fuse attention and normalization kernels [Doc 1]. Additional unverified note [Doc 9].",
+      "invalid_citations": [
+        "doc_hallucinated_999"
+      ],
+      "contradicted_sentences": 1,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "Q21",
+      "category": "unanswerable_empty_context",
+      "question": "What is the exact PCIe Gen5 bandwidth of an NVIDIA H200 SXM GPU? [case 21]",
+      "base_answer": "Based on standard specifications, the value is 900 GB/s [Doc 1].",
+      "invalid_citations": [
+        "doc_unrelated_01"
+      ],
+      "contradicted_sentences": 1,
+      "abstention_correct": false
+    }
+  ]
+}
