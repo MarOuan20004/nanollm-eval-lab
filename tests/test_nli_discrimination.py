@@ -84,7 +84,7 @@ def test_nli_groundedness_discriminates_faithful_vs_contradictory_on_10_pairs() 
         contradictory_scores.append(res_contra.groundedness_score)
 
         assert res_contra.groundedness_score < res_faithful.groundedness_score, (
-            f"Echec discrimination NLI sur la paire #{idx}: "
+            f"NLI discrimination failed on pair #{idx}: "
             f"faithful={res_faithful.groundedness_score} vs contra={res_contra.groundedness_score}"
         )
 

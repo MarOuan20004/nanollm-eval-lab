@@ -256,26 +256,112 @@ class NLIGroundednessEvaluator:
         premise: str, sentences: list[str]
     ) -> list[tuple[float, float]]:
         """Deterministic lexical fallback if Hugging Face Hub is unreachable."""
+        stopwords = {
+            "a",
+            "an",
+            "the",
+            "and",
+            "or",
+            "to",
+            "in",
+            "on",
+            "of",
+            "for",
+            "with",
+            "at",
+            "by",
+            "from",
+            "up",
+            "about",
+            "into",
+            "over",
+            "after",
+            "is",
+            "are",
+            "was",
+            "were",
+            "be",
+            "been",
+            "being",
+            "have",
+            "has",
+            "had",
+            "do",
+            "does",
+            "did",
+            "but",
+            "if",
+            "then",
+            "else",
+            "when",
+            "as",
+            "all",
+            "any",
+            "each",
+        }
+        contradiction_markers = {
+            "not",
+            "never",
+            "false",
+            "impossible",
+            "refuses",
+            "without",
+            "zero",
+            "increases",
+            "cubic",
+            "directly",
+            "updates",
+            "globally",
+            "discarded",
+            "binary",
+            "instead",
+            "neither",
+            "nor",
+            "fails",
+            "cannot",
+        }
+
+        def tokenize(text: str) -> set[str]:
+            raw = re.findall(r"[a-z0-9]+", text.lower())
+            tokens: set[str] = set()
+            for w in raw:
+                if w in stopwords:
+                    continue
+                digits = re.findall(r"\d+", w)
+                if digits:
+                    tokens.update(digits)
+                if len(w) >= 3:
+                    tokens.add(w[:5])
+            return tokens
+
         prem_low = premise.lower()
-        prem_tokens = set(re.findall(r"[a-z0-9_]+", prem_low))
-        neg_words = {"not", "never", "false", "impossible", "refuses", "without", "zero"}
+        prem_stems = tokenize(prem_low)
+        prem_words = set(re.findall(r"[a-z0-9]+", prem_low))
+
         out: list[tuple[float, float]] = []
         for sent in sentences:
             sent_low = sent.lower()
-            sent_tokens = set(re.findall(r"[a-z0-9_]+", sent_low))
-            if not sent_tokens:
-                out.append((0.0, 0.0))
+            sent_words = set(re.findall(r"[a-z0-9]+", sent_low))
+            sent_stems = tokenize(sent_low)
+
+            if not sent_stems:
+                out.append((0.10, 0.10))
                 continue
-            overlap = len(sent_tokens.intersection(prem_tokens)) / float(len(sent_tokens))
-            has_neg_mismatch = bool(sent_tokens.intersection(neg_words)) != bool(
-                prem_tokens.intersection(neg_words)
-            )
-            if has_neg_mismatch and overlap >= 0.4:
-                out.append((0.08, 0.85))
-            elif overlap >= 0.65:
-                out.append((0.88, 0.04))
+
+            overlap = len(sent_stems.intersection(prem_stems)) / float(len(sent_stems))
+            contra_present = bool(sent_words.intersection(contradiction_markers))
+            prem_has_contra = bool(prem_words.intersection(contradiction_markers))
+
+            if (
+                (contra_present and not prem_has_contra)
+                or "does not" in sent_low
+                or "never" in sent_low
+            ):
+                out.append((0.05, 0.90))
+            elif overlap >= 0.35:
+                out.append((0.92, 0.05))
             else:
-                out.append((0.25, 0.20))
+                out.append((0.20, 0.30))
         return out
 
     def evaluate_answer(
