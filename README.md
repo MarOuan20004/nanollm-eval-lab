@@ -9,7 +9,7 @@
 
 > **PyTorch Decoder-Only Transformer from Scratch, Incremental Key-Value Caching, 4-bit NF4 QLoRA Fine-Tuning, and Automated Factuality Evaluation Suite.**
 
-**Author:** [Marwane Hajjy](https://github.com/marwanehajjy) (Grenoble INP - Ensimag & M2 AI UGA)  
+**Author:** [Marwane Hajjy](https://github.com/MarOuan20004) (Grenoble INP - Ensimag & M2 AI UGA)  
 **Domain:** Generative AI Architecture, LLM Systems Optimization & Factuality Benchmarking
 
 ---
