@@ -1,4 +1,4 @@
-"""Multi-head causal self-attention with Rotary Positional Embeddings (RoPE) and incremental KV-cache."""
+"""Multi-head causal self-attention with RoPE, Sinusoidal PE, and incremental KV-cache."""
 
 from __future__ import annotations
 
@@ -18,6 +18,53 @@ def rotate_half(x: torch.Tensor) -> torch.Tensor:
     x1 = x[..., :half_dim]
     x2 = x[..., half_dim:]
     return torch.cat((-x2, x1), dim=-1)
+
+
+class SinusoidalPositionalEncoding(nn.Module):
+    """Additive Vaswani sinusoidal positional encoding supporting incremental start_pos offsets."""
+
+    inv_freq: torch.Tensor
+
+    def __init__(self, d_model: int, max_seq_len: int = 2048) -> None:
+        super().__init__()
+        if d_model % 2 != 0:
+            raise ValueError(f"d_model must be even for sinusoidal PE (received: {d_model}).")
+        self.d_model = d_model
+        self.max_seq_len = max_seq_len
+
+        div_term = torch.exp(
+            torch.arange(0, d_model, 2, dtype=torch.float32) * (-math.log(10000.0) / float(d_model))
+        )
+        self.register_buffer("inv_freq", div_term, persistent=False)
+        self._pe_cached: torch.Tensor | None = None
+        self._cached_len: int = 0
+
+    def _update_cache(self, required_len: int, device: torch.device, dtype: torch.dtype) -> None:
+        if (
+            self._pe_cached is not None
+            and self._cached_len >= required_len
+            and self._pe_cached.device == device
+            and self._pe_cached.dtype == dtype
+        ):
+            return
+
+        with torch.inference_mode(False), torch.no_grad():
+            alloc_len = max(required_len, self.max_seq_len)
+            positions = torch.arange(alloc_len, device=device, dtype=torch.float32).unsqueeze(1)
+            angles = positions * self.inv_freq.to(device=device).unsqueeze(0)
+            pe = torch.zeros(alloc_len, self.d_model, device=device, dtype=torch.float32)
+            pe[:, 0::2] = torch.sin(angles)
+            pe[:, 1::2] = torch.cos(angles)
+            self._pe_cached = pe.to(dtype=dtype)
+            self._cached_len = alloc_len
+
+    def forward(self, x: torch.Tensor, start_pos: int = 0) -> torch.Tensor:
+        """Add positional encodings for positions [start_pos, start_pos + seq_len)."""
+        seq_len = x.size(1)
+        total_len = start_pos + seq_len
+        self._update_cache(required_len=total_len, device=x.device, dtype=x.dtype)
+        assert self._pe_cached is not None
+        return x + self._pe_cached[start_pos:total_len].unsqueeze(0)
 
 
 class RotaryPositionalEmbedding(nn.Module):
@@ -51,13 +98,16 @@ class RotaryPositionalEmbedding(nn.Module):
         ):
             return
 
-        alloc_len = max(required_len, self.max_seq_len)
-        positions = torch.arange(alloc_len, device=device, dtype=torch.float32)
-        freqs = torch.outer(positions, self.inv_freq.to(device=device))  # (alloc_len, head_dim/2)
-        emb = torch.cat((freqs, freqs), dim=-1)  # (alloc_len, head_dim)
-        self._cos_cached = emb.cos().to(dtype=dtype)
-        self._sin_cached = emb.sin().to(dtype=dtype)
-        self._cached_len = alloc_len
+        with torch.inference_mode(False), torch.no_grad():
+            alloc_len = max(required_len, self.max_seq_len)
+            positions = torch.arange(alloc_len, device=device, dtype=torch.float32)
+            freqs = torch.outer(
+                positions, self.inv_freq.to(device=device)
+            )  # (alloc_len, head_dim/2)
+            emb = torch.cat((freqs, freqs), dim=-1)  # (alloc_len, head_dim)
+            self._cos_cached = emb.cos().to(dtype=dtype)
+            self._sin_cached = emb.sin().to(dtype=dtype)
+            self._cached_len = alloc_len
 
     def forward(
         self,
@@ -93,6 +143,7 @@ class CausalSelfAttentionWithKVCache(nn.Module):
         max_seq_len: int = 2048,
         dropout: float = 0.0,
         rope_base: float = 10000.0,
+        use_rope: bool = True,
     ) -> None:
         super().__init__()
         if d_model % n_heads != 0:
@@ -101,6 +152,7 @@ class CausalSelfAttentionWithKVCache(nn.Module):
         self.n_heads = n_heads
         self.head_dim = d_model // n_heads
         self.scale = 1.0 / math.sqrt(float(self.head_dim))
+        self.use_rope = use_rope
 
         self.q_proj = nn.Linear(d_model, d_model, bias=False)
         self.k_proj = nn.Linear(d_model, d_model, bias=False)
@@ -108,10 +160,14 @@ class CausalSelfAttentionWithKVCache(nn.Module):
         self.o_proj = nn.Linear(d_model, d_model, bias=False)
         self.attn_dropout = nn.Dropout(dropout)
 
-        self.rope = RotaryPositionalEmbedding(
-            head_dim=self.head_dim,
-            max_seq_len=max_seq_len,
-            base=rope_base,
+        self.rope: RotaryPositionalEmbedding | None = (
+            RotaryPositionalEmbedding(
+                head_dim=self.head_dim,
+                max_seq_len=max_seq_len,
+                base=rope_base,
+            )
+            if use_rope
+            else None
         )
 
     def forward(
@@ -137,8 +193,9 @@ class CausalSelfAttentionWithKVCache(nn.Module):
         k = self.k_proj(x).view(batch_size, seq_len, self.n_heads, self.head_dim).transpose(1, 2)
         v = self.v_proj(x).view(batch_size, seq_len, self.n_heads, self.head_dim).transpose(1, 2)
 
-        # Apply RoPE relative to past cache offset
-        q, k = self.rope(q, k, start_pos=past_len)
+        # Apply RoPE relative to past cache offset when enabled
+        if self.rope is not None:
+            q, k = self.rope(q, k, start_pos=past_len)
 
         if past_kv is not None:
             past_k, past_v = past_kv
