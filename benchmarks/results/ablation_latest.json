@@ -1,0 +1,88 @@
+{
+  "timestamp_utc": "2026-12-07T22:04:32.629727+00:00",
+  "date_ymd": "20261207",
+  "hardware": {
+    "device": "cpu",
+    "cpu": "x86_64",
+    "logical_cores": 12,
+    "torch_version": "2.15.0+cu132"
+  },
+  "protocol": {
+    "dataset": "tinystories (validation split partitioned 4000 train / 400 val)",
+    "steps": 250,
+    "d_model": 192,
+    "n_heads": 6,
+    "n_layers": 4,
+    "seq_len": 128,
+    "batch_size": 16,
+    "vocab_size": 1024,
+    "seed": 42
+  },
+  "results": [
+    {
+      "variant": "RoPE + RMSNorm + SwiGLU (Baseline)",
+      "pos_encoding": "rope",
+      "norm_type": "rmsnorm",
+      "mlp_type": "swiglu",
+      "params": 1967808,
+      "final_train_loss": 3.7738,
+      "val_loss": 3.6913,
+      "val_perplexity": 40.1,
+      "delta_ppl_vs_baseline": 0.0,
+      "ms_per_step": 378.7,
+      "elapsed_seconds": 94.67
+    },
+    {
+      "variant": "Sinusoidal + RMSNorm + SwiGLU (ADR-001)",
+      "pos_encoding": "sinusoidal",
+      "norm_type": "rmsnorm",
+      "mlp_type": "swiglu",
+      "params": 1967808,
+      "final_train_loss": 4.1491,
+      "val_loss": 4.0612,
+      "val_perplexity": 58.05,
+      "delta_ppl_vs_baseline": 17.95,
+      "ms_per_step": 408.7,
+      "elapsed_seconds": 102.16
+    },
+    {
+      "variant": "No-PE + RMSNorm + SwiGLU (ADR-001)",
+      "pos_encoding": "none",
+      "norm_type": "rmsnorm",
+      "mlp_type": "swiglu",
+      "params": 1967808,
+      "final_train_loss": 3.9368,
+      "val_loss": 3.8838,
+      "val_perplexity": 48.61,
+      "delta_ppl_vs_baseline": 8.51,
+      "ms_per_step": 397.5,
+      "elapsed_seconds": 99.37
+    },
+    {
+      "variant": "RoPE + LayerNorm + SwiGLU (ADR-002)",
+      "pos_encoding": "rope",
+      "norm_type": "layernorm",
+      "mlp_type": "swiglu",
+      "params": 1969536,
+      "final_train_loss": 3.7693,
+      "val_loss": 3.686,
+      "val_perplexity": 39.88,
+      "delta_ppl_vs_baseline": -0.21,
+      "ms_per_step": 303.5,
+      "elapsed_seconds": 75.87
+    },
+    {
+      "variant": "RoPE + RMSNorm + GELU (ADR-003)",
+      "pos_encoding": "rope",
+      "norm_type": "rmsnorm",
+      "mlp_type": "gelu",
+      "params": 1967808,
+      "final_train_loss": 3.7621,
+      "val_loss": 3.674,
+      "val_perplexity": 39.41,
+      "delta_ppl_vs_baseline": -0.68,
+      "ms_per_step": 320.5,
+      "elapsed_seconds": 80.13
+    }
+  ]
+}

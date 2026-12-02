@@ -1,0 +1,88 @@
+{
+  "timestamp_utc": "2026-12-07T21:28:20.882982+00:00",
+  "date_ymd": "20261207",
+  "hardware": {
+    "device": "cpu",
+    "cpu": "x86_64",
+    "logical_cores": 12,
+    "torch_version": "2.15.0+cu132"
+  },
+  "model_config": {
+    "vocab_size": 2048,
+    "d_model": 256,
+    "n_heads": 8,
+    "n_layers": 4
+  },
+  "results": [
+    {
+      "total_length": 64,
+      "prompt_len": 16,
+      "generated_tokens": 48,
+      "no_cache_ms": 117.78,
+      "kv_cache_ms": 56.34,
+      "speedup": 2.09,
+      "kv_cache_footprint_kb": 512.0,
+      "flops_no_cache_m": 14509.7,
+      "flops_kv_cache_m": 479.43,
+      "flops_reduction_ratio": 30.26,
+      "no_cache_gflops_s": 123.19,
+      "kv_cache_gflops_s": 8.51
+    },
+    {
+      "total_length": 128,
+      "prompt_len": 16,
+      "generated_tokens": 112,
+      "no_cache_ms": 439.19,
+      "kv_cache_ms": 124.34,
+      "speedup": 3.53,
+      "kv_cache_footprint_kb": 1024.0,
+      "flops_no_cache_m": 62653.37,
+      "flops_kv_cache_m": 982.61,
+      "flops_reduction_ratio": 63.76,
+      "no_cache_gflops_s": 142.66,
+      "kv_cache_gflops_s": 7.9
+    },
+    {
+      "total_length": 256,
+      "prompt_len": 16,
+      "generated_tokens": 240,
+      "no_cache_ms": 1786.95,
+      "kv_cache_ms": 588.87,
+      "speedup": 3.03,
+      "kv_cache_footprint_kb": 2048.0,
+      "flops_no_cache_m": 265727.67,
+      "flops_kv_cache_m": 2039.32,
+      "flops_reduction_ratio": 130.3,
+      "no_cache_gflops_s": 148.7,
+      "kv_cache_gflops_s": 3.46
+    },
+    {
+      "total_length": 512,
+      "prompt_len": 16,
+      "generated_tokens": 496,
+      "no_cache_ms": 9709.2,
+      "kv_cache_ms": 699.5,
+      "speedup": 13.88,
+      "kv_cache_footprint_kb": 4096.0,
+      "flops_no_cache_m": 1159153.75,
+      "flops_kv_cache_m": 4354.05,
+      "flops_reduction_ratio": 266.22,
+      "no_cache_gflops_s": 119.39,
+      "kv_cache_gflops_s": 6.22
+    },
+    {
+      "total_length": 1024,
+      "prompt_len": 16,
+      "generated_tokens": 1008,
+      "no_cache_ms": 66226.55,
+      "kv_cache_ms": 3360.72,
+      "speedup": 19.71,
+      "kv_cache_footprint_kb": 8192.0,
+      "flops_no_cache_m": 5376152.08,
+      "flops_kv_cache_m": 9788.82,
+      "flops_reduction_ratio": 549.21,
+      "no_cache_gflops_s": 81.18,
+      "kv_cache_gflops_s": 2.91
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "timestamp_utc": "2026-12-07T21:34:26.155763+00:00",
+  "date_ymd": "20261207",
+  "hardware": {
+    "device": "cpu",
+    "cpu": "x86_64",
+    "logical_cores": 12,
+    "torch_version": "2.15.0+cu132"
+  },
+  "dataset": "tinystories",
+  "train_tokens": 1041028,
+  "val_tokens": 99313,
+  "model_config": {
+    "vocab_size": 1024,
+    "d_model": 192,
+    "n_heads": 6,
+    "n_layers": 4,
+    "pos_encoding": "rope",
+    "norm_type": "rmsnorm",
+    "mlp_type": "swiglu",
+    "parameters": 1967808
+  },
+  "training": {
+    "steps": 600,
+    "batch_size": 16,
+    "seq_len": 128,
+    "lr": 0.001,
+    "initial_val_loss": 6.9743,
+    "initial_val_perplexity": 1068.81,
+    "final_train_loss": 3.0211,
+    "final_val_loss": 2.8723,
+    "final_val_perplexity": 17.68,
+    "elapsed_seconds": 193.17,
+    "tokens_per_sec": 6311.5,
+    "curve": [
+      {
+        "step": 0,
+        "train_loss": null,
+        "val_loss": 6.9743,
+        "val_perplexity": 1068.81
+      },
+      {
+        "step": 100,
+        "train_loss": 4.7001,
+        "val_loss": 4.3613,
+        "val_perplexity": 78.36
+      },
+      {
+        "step": 200,
+        "train_loss": 3.6791,
+        "val_loss": 3.5756,
+        "val_perplexity": 35.71
+      },
+      {
+        "step": 300,
+        "train_loss": 3.365,
+        "val_loss": 3.2631,
+        "val_perplexity": 26.13
+      },
+      {
+        "step": 400,
+        "train_loss": 3.1717,
+        "val_loss": 3.0491,
+        "val_perplexity": 21.1
+      },
+      {
+        "step": 500,
+        "train_loss": 2.9732,
+        "val_loss": 2.935,
+        "val_perplexity": 18.82
+      },
+      {
+        "step": 600,
+        "train_loss": 3.0211,
+        "val_loss": 2.8723,
+        "val_perplexity": 17.68
+      }
+    ]
+  },
+  "samples": [
+    {
+      "prompt": "Once upon a time, a little",
+      "generated": "Once upon a time, a little girl named Lily. She was a big, but Sarah loved to play with her room and Lily were playing with her toys in the park when she saw a big tree. Her mom heard arms and wanted to eat it. But she"
+    },
+    {
+      "prompt": "One day, Lily found a",
+      "generated": "One day, Lily found a big spiftle. She saw a big pench on the tub. She asked her. She was very brave and she smiled. Lily said, \"I think can't want to play with them. I need"
+    },
+    {
+      "prompt": "The small dog wanted to",
+      "generated": "The small dog wanted to get the way. \"But I have to explore the bag and help me.\"\n\nAnd playing, the mother tried to go to the room and a gather again. They laughed and saw a big tree! It"
+    },
+    {
+      "prompt": "Tom and his mom went to",
+      "generated": "Tom and his mom went to the park. But the little girl was a bigger and he decided to go home.\n\nThe davy man asked Lily what was done, but the duck was so happy. She ran to the park and started"
+    }
+  ],
+  "checkpoint_path": "artifacts/nano_tinystories/checkpoint.pt",
+  "tokenizer_path": "artifacts/nano_tinystories/tokenizer.json"
+}

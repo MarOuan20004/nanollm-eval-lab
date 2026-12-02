@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Comparative latency, memory, and FLOPs benchmark with vs. without incremental KV-cache.
+"""Comparative latency, KV-cache footprint, and FLOPs benchmark with vs. without KV-cache.
 
 Generates:
 - benchmarks/results/kv_cache_bench_YYYYMMDD.json
-- benchmarks/results/kv_cache_bench_YYYYMMDD.md (with ASCII latency comparison)
+- benchmarks/results/kv_cache_bench_YYYYMMDD.md (with ASCII latency comparison & Roofline note)
+- benchmarks/results/kv_cache_bench_latest.{json,md}
 """
 
 from __future__ import annotations
@@ -14,7 +15,6 @@ import json
 import os
 import platform
 import time
-import tracemalloc
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -66,38 +66,26 @@ def compute_kv_cache_bytes(cfg: NanoLLMConfig, seq_len: int, batch_size: int = 1
     return 2 * cfg.n_layers * batch_size * seq_len * cfg.d_model * 4
 
 
-def measure_generation_run(
+def measure_generation_latency_ms(
     model: NanoDecoderLM,
     prompt_ids: torch.Tensor,
     gen_tokens: int,
     use_kv_cache: bool,
-) -> tuple[float, float]:
-    """Measure generation latency (ms) and peak memory footprint (KB)."""
+) -> float:
+    """Measure end-to-end generation wall-clock latency in milliseconds."""
     gc.collect()
     device = prompt_ids.device
 
     if device.type == "cuda":
-        torch.cuda.empty_cache()
-        torch.cuda.reset_peak_memory_stats(device)
         torch.cuda.synchronize(device)
         t0 = time.perf_counter()
         _ = model.generate(prompt_ids, max_new_tokens=gen_tokens, use_kv_cache=use_kv_cache)
         torch.cuda.synchronize(device)
-        elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        peak_kb = torch.cuda.max_memory_allocated(device) / 1024.0
-        return elapsed_ms, peak_kb
+        return (time.perf_counter() - t0) * 1000.0
 
-    tracemalloc.start()
     t0 = time.perf_counter()
     _ = model.generate(prompt_ids, max_new_tokens=gen_tokens, use_kv_cache=use_kv_cache)
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
-    _, py_peak_bytes = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
-
-    total_len = prompt_ids.size(1) + gen_tokens
-    kv_bytes = compute_kv_cache_bytes(model.cfg, seq_len=total_len) if use_kv_cache else 0
-    peak_kb = (py_peak_bytes + kv_bytes) / 1024.0
-    return elapsed_ms, peak_kb
+    return (time.perf_counter() - t0) * 1000.0
 
 
 def render_ascii_speedup_chart(rows: list[dict[str, Any]]) -> str:
@@ -152,16 +140,20 @@ def run_kv_benchmark(
         gen_tokens = max(1, total_len - prompt_len)
         prompt = torch.randint(0, cfg.vocab_size, (1, prompt_len), device=device)
 
-        no_cache_ms, no_cache_kb = measure_generation_run(
+        no_cache_ms = measure_generation_latency_ms(
             model, prompt, gen_tokens=gen_tokens, use_kv_cache=False
         )
-        kv_cache_ms, kv_cache_kb = measure_generation_run(
+        kv_cache_ms = measure_generation_latency_ms(
             model, prompt, gen_tokens=gen_tokens, use_kv_cache=True
         )
 
         flops_no = estimate_generation_flops(cfg, prompt_len, gen_tokens, use_kv_cache=False)
         flops_kv = estimate_generation_flops(cfg, prompt_len, gen_tokens, use_kv_cache=True)
         speedup = no_cache_ms / max(kv_cache_ms, 1e-6)
+        kv_footprint_kb = compute_kv_cache_bytes(cfg, seq_len=total_len, batch_size=1) / 1024.0
+
+        no_cache_gflops_s = (flops_no / 1e9) / max(no_cache_ms / 1000.0, 1e-9)
+        kv_cache_gflops_s = (flops_kv / 1e9) / max(kv_cache_ms / 1000.0, 1e-9)
 
         rows.append(
             {
@@ -171,11 +163,12 @@ def run_kv_benchmark(
                 "no_cache_ms": round(no_cache_ms, 2),
                 "kv_cache_ms": round(kv_cache_ms, 2),
                 "speedup": round(speedup, 2),
-                "no_cache_peak_kb": round(no_cache_kb, 1),
-                "kv_cache_peak_kb": round(kv_cache_kb, 1),
+                "kv_cache_footprint_kb": round(kv_footprint_kb, 1),
                 "flops_no_cache_m": round(flops_no / 1e6, 2),
                 "flops_kv_cache_m": round(flops_kv / 1e6, 2),
                 "flops_reduction_ratio": round(flops_no / max(flops_kv, 1), 2),
+                "no_cache_gflops_s": round(no_cache_gflops_s, 2),
+                "kv_cache_gflops_s": round(kv_cache_gflops_s, 2),
             }
         )
 
@@ -206,22 +199,30 @@ def run_kv_benchmark(
         f"- **Hardware**: `{report['hardware']['device']}` ({report['hardware']['cpu']}, `{report['hardware']['logical_cores']}` cores, PyTorch `{torch.__version__}`)",
         f"- **Architecture**: `n_layers={cfg.n_layers}`, `d_model={cfg.d_model}`, `n_heads={cfg.n_heads}` (RoPE + RMSNorm + SwiGLU)",
         "",
-        "## 1. Latency, Memory, and Theoretical FLOPs Comparison",
+        "## 1. Latency, KV-Cache Tensor Footprint, Throughput, and FLOPs Comparison",
         "",
-        "| Length L | No-Cache (ms) | With KV-Cache (ms) | Speedup | Peak RAM No-Cache (KB) | Peak RAM KV-Cache (KB) | FLOPs No-Cache (M) | FLOPs KV-Cache (M) | FLOPs Ratio |",
-        "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Length L | No-Cache (ms) | With KV-Cache (ms) | Speedup | KV-Cache Footprint (KB) | FLOPs No-Cache (M) | FLOPs KV-Cache (M) | FLOPs Ratio | No-Cache (GFLOP/s) | KV-Cache (GFLOP/s) |",
+        "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for r in rows:
         md_lines.append(
             f"| **{r['total_length']}** | {r['no_cache_ms']:.2f} | **{r['kv_cache_ms']:.2f}** | "
-            f"**{r['speedup']:.2f}x** | {r['no_cache_peak_kb']:.1f} | {r['kv_cache_peak_kb']:.1f} | "
-            f"{r['flops_no_cache_m']:.2f} | {r['flops_kv_cache_m']:.2f} | {r['flops_reduction_ratio']:.2f}x |"
+            f"**{r['speedup']:.2f}x** | {r['kv_cache_footprint_kb']:.1f} | "
+            f"{r['flops_no_cache_m']:.2f} | {r['flops_kv_cache_m']:.2f} | {r['flops_reduction_ratio']:.2f}x | "
+            f"{r['no_cache_gflops_s']:.2f} | {r['kv_cache_gflops_s']:.2f} |"
         )
 
     md_lines.extend(
         [
             "",
-            "## 2. Latency Scaling Curve",
+            "## 2. Roofline Model Note: Why Theoretical FLOPs Ratio Exceeds Empirical Speedup",
+            "",
+            f"Theoretical FLOPs reduction reaches up to {rows[-1]['flops_reduction_ratio']:.1f}x at L={rows[-1]['total_length']} while empirical wall-clock speedup is {rows[-1]['speedup']:.2f}x:",
+            "- **No-Cache (`SGEMM`, compute-bound):** Recomputing the full `seq_len = t` context executes dense matrix-matrix multiplications with high arithmetic intensity, sustaining high GFLOP/s in BLAS/oneDNN.",
+            "- **KV-Cache (`GEMV`, memory-bandwidth & dispatch bound):** Incremental decoding processes `seq_len = 1` per step, turning linear layers into memory-bandwidth-bound matrix-vector products with lower GFLOP/s, plus per-token Python/ATen kernel dispatch and `torch.cat` cache reallocation overhead.",
+            "- **Net Latency Win:** Even with lower hardware utilization (GFLOP/s), eliminating redundant quadratic recomputation shifts per-step scaling from O(T^2) toward O(T) and total generation from O(T^3) toward O(T^2).",
+            "",
+            "## 3. Latency Scaling Curve",
             "",
             render_ascii_speedup_chart(rows),
         ]
