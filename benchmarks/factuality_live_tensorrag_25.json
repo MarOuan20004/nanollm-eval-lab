@@ -1,0 +1,312 @@
+[
+  {
+    "query_id": "Q-LEX-RYANAIR-BAG-402025",
+    "category": "answerable",
+    "question": "What are the exact dimensions for Ryanair free small personal bag under RYANAIR-BAG-402025?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-AIR-RYANAIR-REG-V1",
+      "DOC-AIR-RYANAIR-FAQ-V2",
+      "DOC-AIR-RYANAIR-OPS-V3",
+      "DOC-AIR-RYANAIR-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-SEM-EASYJET-CABIN-453620",
+    "category": "answerable",
+    "question": "Can I bring a carry-on suitcase for free on an easyJet flight?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-AIR-EASYJET-REG-V1",
+      "DOC-AIR-EASYJET-FAQ-V2",
+      "DOC-AIR-EASYJET-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-HYB-AF-PET-CABIN-8KG",
+    "category": "answerable",
+    "question": "Air France cat in cabin weight limit 8kg and carrier bag size",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-AIR-AIRFRANCE-PET-REG-V1",
+      "DOC-AIR-AIRFRANCE-PET-OPS-V3"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-LEX-EK-BAGGAGE-WEIGHT-30KG",
+    "category": "answerable",
+    "question": "What is the maximum weight for a single checked bag on Emirates under EK-BAGGAGE-WEIGHT-30KG?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-AIR-EMIRATES-REG-V1",
+      "DOC-AIR-EMIRATES-FAQ-V2",
+      "DOC-AIR-EMIRATES-OPS-V3",
+      "DOC-AIR-EMIRATES-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-SEM-EU261-COMPENSATION-600",
+    "category": "answerable",
+    "question": "How much money can I get back if my flight was delayed by 4 hours in Europe?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-LAW-EU261-REG-V1",
+      "DOC-LAW-EU261-FAQ-V2",
+      "DOC-LAW-EU261-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-HYB-MONTREAL-CONV-BAGGAGE-1288",
+    "category": "answerable",
+    "question": "Montreal Convention lost luggage reimbursement 1288 SDR and PIR claim deadline",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-LAW-LOST-BAG-REG-V1",
+      "DOC-LAW-LOST-BAG-OPS-V3"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-LEX-JAPAN-VISA-FREE-90DAYS",
+    "category": "answerable",
+    "question": "What is the maximum duration for visa exemption under policy JAPAN-VISA-FREE-90DAYS?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-VISA-JAPAN-REG-V1",
+      "DOC-VISA-JAPAN-FAQ-V2",
+      "DOC-VISA-JAPAN-OPS-V3",
+      "DOC-VISA-JAPAN-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-SEM-USA-ESTA-VWP-72HRS",
+    "category": "answerable",
+    "question": "How do I get permission to visit New York on vacation without a traditional visa?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-VISA-USA-ESTA-REG-V1",
+      "DOC-VISA-USA-ESTA-FAQ-V2",
+      "DOC-VISA-USA-ESTA-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-HYB-PASSPORT-VALIDITY-6MONTH-RULE",
+    "category": "answerable",
+    "question": "Six month passport validity rule for Thailand and Bali denied boarding",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-VISA-PASSPORT-6MO-REG-V1",
+      "DOC-VISA-PASSPORT-6MO-OPS-V3"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-LEX-PARIS-METRO-NAVIGO-PASS",
+    "category": "answerable",
+    "question": "How much does the Navigo Semaine pass cost under PARIS-METRO-NAVIGO-PASS?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-CITY-PARIS-REG-V1",
+      "DOC-CITY-PARIS-FAQ-V2",
+      "DOC-CITY-PARIS-OPS-V3",
+      "DOC-CITY-PARIS-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-SEM-TOKYO-TRANSIT-SUICA-PASMO",
+    "category": "answerable",
+    "question": "How do you pay for the subway in Tokyo and do you need cash for the train?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-CITY-TOKYO-REG-V1",
+      "DOC-CITY-TOKYO-FAQ-V2",
+      "DOC-CITY-TOKYO-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-HYB-ROME-COLOSSEUM-ZTL-RESTRICT",
+    "category": "answerable",
+    "question": "Rome tourist city tax per night and Colosseum advance reservation ZTL rules",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-CITY-ROME-REG-V1",
+      "DOC-CITY-ROME-OPS-V3"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-LEX-MARRAKECH-MEDINA-DIRHAM-TIPS",
+    "category": "answerable",
+    "question": "What is the standard airport taxi fare into city center under MARRAKECH-MEDINA-DIRHAM-TIPS?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-CITY-MARRAKECH-REG-V1",
+      "DOC-CITY-MARRAKECH-FAQ-V2",
+      "DOC-CITY-MARRAKECH-OPS-V3",
+      "DOC-CITY-MARRAKECH-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-SEM-ESIM-ROAMING-SETUP-GUIDE",
+    "category": "answerable",
+    "question": "How can I get internet on my smartphone in another country without paying huge roaming fees?",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-TECH-ESIM-REG-V1",
+      "DOC-TECH-ESIM-FAQ-V2",
+      "DOC-TECH-ESIM-TIPS-V4"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "Q-HYB-DUTY-FREE-LIMITS-EU-CUSTOMS",
+    "category": "answerable",
+    "question": "EU duty free allowances 200 cigarettes 1 liter spirits and 430 euro gift limit",
+    "gold_answer": "",
+    "gold_citations": [
+      "DOC-TECH-DUTYFREE-REG-V1",
+      "DOC-TECH-DUTYFREE-OPS-V3"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-01",
+    "category": "unanswerable_empty_context",
+    "question": "What is the exact melting point of tungsten carbide in Kelvin?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-02",
+    "category": "unanswerable_empty_context",
+    "question": "Which cryptographic curve is used by WireGuard for Diffie-Hellman key exchange?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-03",
+    "category": "unanswerable_empty_context",
+    "question": "How many chromosomes does an Atlantic salmon possess?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-04",
+    "category": "unanswerable_empty_context",
+    "question": "What is the official orbital period of Jupiter's moon Europa in hours?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-05",
+    "category": "unanswerable_empty_context",
+    "question": "Who won the 1974 Turing Award for relational database theory?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-06",
+    "category": "unanswerable_empty_context",
+    "question": "What is the maximum clock frequency of an Intel Xeon 6980P Granite Rapids CPU?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-07",
+    "category": "unanswerable_empty_context",
+    "question": "How many liters of blood does a blue whale heart pump per beat?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-08",
+    "category": "unanswerable_empty_context",
+    "question": "What is the atomic mass of technetium-99m?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-09",
+    "category": "unanswerable_empty_context",
+    "question": "Which HTTP status code is defined by RFC 9110 for Payload Too Large?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  },
+  {
+    "query_id": "LIVE-OOD-10",
+    "category": "unanswerable_empty_context",
+    "question": "What is the standard voltage of traction power on the French TGV LGV Sud-Est line?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [],
+    "base_system_fixture": {}
+  }
+]

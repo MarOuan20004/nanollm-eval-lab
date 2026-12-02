@@ -37,27 +37,27 @@
   {
     "query_id": "Q02",
     "category": "answerable",
-    "question": "What is the target Retrieval TTFT on CPU for POST /v1/query/stream?",
-    "gold_answer": "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
+    "question": "How much does ONNX INT8 dynamic quantization reduce Cross-Encoder P95 latency on CPU?",
+    "gold_answer": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
     "gold_citations": [
-      "doc_sse_ttft_04"
+      "doc_onnx_int8_04"
     ],
     "context_contains_answer": true,
     "retrieved_passages": [
       {
         "citation_id": "[Doc 1]",
-        "doc_id": "doc_sse_ttft_04",
-        "title": "SSE Streaming TTFT",
-        "excerpt": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU."
+        "doc_id": "doc_onnx_int8_04",
+        "title": "CPU Reranker Latency Benchmark (K=30)",
+        "excerpt": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction)."
       }
     ],
     "base_system_fixture": {
-      "answer": "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
+      "answer": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
       "citations": [
         {
           "citation_id": "[Doc 1]",
-          "doc_id": "doc_sse_ttft_04",
-          "span": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU."
+          "doc_id": "doc_onnx_int8_04",
+          "span": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction)."
         }
       ],
       "abstained": false
@@ -193,27 +193,27 @@
   {
     "query_id": "Q07",
     "category": "answerable",
-    "question": "What is the target Retrieval TTFT on CPU for POST /v1/query/stream? (query variant 7)",
-    "gold_answer": "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
+    "question": "How much does ONNX INT8 dynamic quantization reduce Cross-Encoder P95 latency on CPU? (query variant 7)",
+    "gold_answer": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
     "gold_citations": [
-      "doc_sse_ttft_04"
+      "doc_onnx_int8_04"
     ],
     "context_contains_answer": true,
     "retrieved_passages": [
       {
         "citation_id": "[Doc 1]",
-        "doc_id": "doc_sse_ttft_04",
-        "title": "SSE Streaming TTFT",
-        "excerpt": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU."
+        "doc_id": "doc_onnx_int8_04",
+        "title": "CPU Reranker Latency Benchmark (K=30)",
+        "excerpt": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction)."
       }
     ],
     "base_system_fixture": {
-      "answer": "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
+      "answer": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
       "citations": [
         {
           "citation_id": "[Doc 1]",
-          "doc_id": "doc_sse_ttft_04",
-          "span": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU."
+          "doc_id": "doc_onnx_int8_04",
+          "span": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction)."
         }
       ],
       "abstained": false
@@ -349,27 +349,27 @@
   {
     "query_id": "Q12",
     "category": "answerable",
-    "question": "What is the target Retrieval TTFT on CPU for POST /v1/query/stream? (query variant 12)",
-    "gold_answer": "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
+    "question": "How much does ONNX INT8 dynamic quantization reduce Cross-Encoder P95 latency on CPU? (query variant 12)",
+    "gold_answer": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
     "gold_citations": [
-      "doc_sse_ttft_04"
+      "doc_onnx_int8_04"
     ],
     "context_contains_answer": true,
     "retrieved_passages": [
       {
         "citation_id": "[Doc 1]",
-        "doc_id": "doc_sse_ttft_04",
-        "title": "SSE Streaming TTFT",
-        "excerpt": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU."
+        "doc_id": "doc_onnx_int8_04",
+        "title": "CPU Reranker Latency Benchmark (K=30)",
+        "excerpt": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction)."
       }
     ],
     "base_system_fixture": {
-      "answer": "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
+      "answer": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
       "citations": [
         {
           "citation_id": "[Doc 1]",
-          "doc_id": "doc_sse_ttft_04",
-          "span": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU."
+          "doc_id": "doc_onnx_int8_04",
+          "span": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction)."
         }
       ],
       "abstained": false
@@ -505,27 +505,27 @@
   {
     "query_id": "Q17",
     "category": "answerable",
-    "question": "What is the target Retrieval TTFT on CPU for POST /v1/query/stream? (query variant 17)",
-    "gold_answer": "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
+    "question": "How much does ONNX INT8 dynamic quantization reduce Cross-Encoder P95 latency on CPU? (query variant 17)",
+    "gold_answer": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
     "gold_citations": [
-      "doc_sse_ttft_04"
+      "doc_onnx_int8_04"
     ],
     "context_contains_answer": true,
     "retrieved_passages": [
       {
         "citation_id": "[Doc 1]",
-        "doc_id": "doc_sse_ttft_04",
-        "title": "SSE Streaming TTFT",
-        "excerpt": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU."
+        "doc_id": "doc_onnx_int8_04",
+        "title": "CPU Reranker Latency Benchmark (K=30)",
+        "excerpt": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction)."
       }
     ],
     "base_system_fixture": {
-      "answer": "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
+      "answer": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
       "citations": [
         {
           "citation_id": "[Doc 1]",
-          "doc_id": "doc_sse_ttft_04",
-          "span": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU."
+          "doc_id": "doc_onnx_int8_04",
+          "span": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction)."
         }
       ],
       "abstained": false

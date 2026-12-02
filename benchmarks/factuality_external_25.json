@@ -1,0 +1,613 @@
+[
+  {
+    "query_id": "EXT-01",
+    "category": "answerable",
+    "question": "How does HTTP/2 multiplexing improve over HTTP/1.1 head-of-line blocking at the application layer?",
+    "gold_answer": "HTTP/2 multiplexes multiple concurrent request and response streams over a single TCP connection using binary framing [Doc 1].",
+    "gold_citations": [
+      "ext_http2_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_http2_01",
+        "title": "HTTP/2 Binary Framing (RFC 9113)",
+        "excerpt": "HTTP/2 multiplexes multiple concurrent request and response streams over a single TCP connection using binary framing, avoiding application-layer head-of-line blocking."
+      },
+      {
+        "citation_id": "[Doc 2]",
+        "doc_id": "ext_dns_02",
+        "title": "DNS Record Types",
+        "excerpt": "DNS A records map hostnames to 32-bit IPv4 addresses."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "HTTP/2 multiplexes multiple concurrent request and response streams over a single TCP connection using binary framing [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_http2_01",
+          "span": "HTTP/2 multiplexes multiple concurrent request and response streams over a single TCP connection using binary framing, avoiding application-layer head-of-line blocking."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-02",
+    "category": "answerable",
+    "question": "Why do B+ trees store all satellite data records only in leaf nodes rather than internal nodes?",
+    "gold_answer": "B+ trees store data records exclusively in leaf nodes so internal nodes can hold more routing keys per disk page, increasing fan-out and lowering tree height [Doc 1].",
+    "gold_citations": [
+      "ext_btree_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_btree_01",
+        "title": "Database Storage Engines",
+        "excerpt": "B+ trees store data records exclusively in leaf nodes so internal nodes can hold more routing keys per disk page, increasing fan-out and lowering tree height."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "B+ trees store data records exclusively in leaf nodes so internal nodes can hold more routing keys per disk page, increasing fan-out and lowering tree height [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_btree_01",
+          "span": "B+ trees store data records exclusively in leaf nodes so internal nodes can hold more routing keys per disk page, increasing fan-out and lowering tree height."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-03",
+    "category": "answerable",
+    "question": "In Transformer self-attention, why is the dot product QK^T divided by sqrt(d_k)?",
+    "gold_answer": "Dividing QK^T by sqrt(d_k) keeps the dot-product variance near 1 so softmax does not saturate into tiny-gradient regions when d_k is large [Doc 1].",
+    "gold_citations": [
+      "ext_attn_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_attn_01",
+        "title": "Scaled Dot-Product Attention",
+        "excerpt": "Dividing QK^T by sqrt(d_k) keeps the dot-product variance near 1 so softmax does not saturate into tiny-gradient regions when d_k is large."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "Dividing QK^T by sqrt(d_k) keeps the dot-product variance near 1 so softmax does not saturate into tiny-gradient regions when d_k is large [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_attn_01",
+          "span": "Dividing QK^T by sqrt(d_k) keeps the dot-product variance near 1 so softmax does not saturate into tiny-gradient regions when d_k is large."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-04",
+    "category": "answerable",
+    "question": "How does Raft ensure that a newly elected leader contains all committed log entries?",
+    "gold_answer": "Raft enforces a vote restriction where candidates cannot win an election unless their log is at least as up-to-date as a majority of followers [Doc 1].",
+    "gold_citations": [
+      "ext_raft_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_raft_01",
+        "title": "Raft Consensus Algorithm",
+        "excerpt": "Raft enforces a vote restriction where candidates cannot win an election unless their log is at least as up-to-date as a majority of followers."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "Raft enforces a vote restriction where candidates cannot win an election unless their log is at least as up-to-date as a majority of followers [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_raft_01",
+          "span": "Raft enforces a vote restriction where candidates cannot win an election unless their log is at least as up-to-date as a majority of followers."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-05",
+    "category": "answerable",
+    "question": "What write pattern gives Log-Structured Merge-trees (LSM-trees) high write throughput?",
+    "gold_answer": "LSM-trees buffer mutations in an in-memory MemTable and flush immutable sorted runs sequentially as SSTables to disk [Doc 1].",
+    "gold_citations": [
+      "ext_lsm_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_lsm_01",
+        "title": "LSM-Tree Compaction",
+        "excerpt": "LSM-trees buffer mutations in an in-memory MemTable and flush immutable sorted runs sequentially as SSTables to disk."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "LSM-trees buffer mutations in an in-memory MemTable and flush immutable sorted runs sequentially as SSTables to disk [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_lsm_01",
+          "span": "LSM-trees buffer mutations in an in-memory MemTable and flush immutable sorted runs sequentially as SSTables to disk."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-06",
+    "category": "answerable",
+    "question": "What distinguishes TCP congestion avoidance from slow start?",
+    "gold_answer": "During slow start the congestion window grows exponentially per RTT, whereas congestion avoidance increases cwnd linearly by roughly one MSS per RTT [Doc 1].",
+    "gold_citations": [
+      "ext_tcp_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_tcp_01",
+        "title": "TCP Congestion Control (RFC 5681)",
+        "excerpt": "During slow start the congestion window grows exponentially per RTT, whereas congestion avoidance increases cwnd linearly by roughly one MSS per RTT."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "During slow start the congestion window grows exponentially per RTT, whereas congestion avoidance increases cwnd linearly by roughly one MSS per RTT [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_tcp_01",
+          "span": "During slow start the congestion window grows exponentially per RTT, whereas congestion avoidance increases cwnd linearly by roughly one MSS per RTT."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-07",
+    "category": "answerable",
+    "question": "Which anomaly can occur under PostgreSQL Read Committed isolation when a query reads a row updated concurrently?",
+    "gold_answer": "Under Read Committed, two identical SELECT statements inside the same transaction can observe different committed versions (non-repeatable read) [Doc 1].",
+    "gold_citations": [
+      "ext_pg_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_pg_01",
+        "title": "SQL Transaction Isolation",
+        "excerpt": "Under Read Committed, two identical SELECT statements inside the same transaction can observe different committed versions (non-repeatable read)."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "Under Read Committed, two identical SELECT statements inside the same transaction can observe different committed versions (non-repeatable read) [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_pg_01",
+          "span": "Under Read Committed, two identical SELECT statements inside the same transaction can observe different committed versions (non-repeatable read)."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-08",
+    "category": "answerable",
+    "question": "What is the digest size and internal block size of SHA-256?",
+    "gold_answer": "SHA-256 outputs a 256-bit digest while processing padded input messages in 512-bit blocks [Doc 1].",
+    "gold_citations": [
+      "ext_sha_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_sha_01",
+        "title": "SHA-256 Specification (FIPS 180-4)",
+        "excerpt": "SHA-256 outputs a 256-bit digest while processing padded input messages in 512-bit blocks."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "SHA-256 outputs a 256-bit digest while processing padded input messages in 512-bit blocks [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_sha_01",
+          "span": "SHA-256 outputs a 256-bit digest while processing padded input messages in 512-bit blocks."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-09",
+    "category": "answerable",
+    "question": "Why does AdamW decouple weight decay from the adaptive gradient moment estimates?",
+    "gold_answer": "AdamW applies weight decay directly to the parameters instead of adding L2 regularization to the gradient, preventing adaptive scaling from shrinking regularization on high-gradient weights [Doc 1].",
+    "gold_citations": [
+      "ext_adamw_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_adamw_01",
+        "title": "Decoupled Weight Decay Regularization",
+        "excerpt": "AdamW applies weight decay directly to the parameters instead of adding L2 regularization to the gradient, preventing adaptive scaling from shrinking regularization on high-gradient weights."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "AdamW applies weight decay directly to the parameters instead of adding L2 regularization to the gradient, preventing adaptive scaling from shrinking regularization on high-gradient weights [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_adamw_01",
+          "span": "AdamW applies weight decay directly to the parameters instead of adding L2 regularization to the gradient, preventing adaptive scaling from shrinking regularization on high-gradient weights."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-10",
+    "category": "answerable",
+    "question": "How does a Bloom filter guarantee zero false negatives on membership queries?",
+    "gold_answer": "A Bloom filter only sets bits to 1 upon insertion and never clears them, so if any hashed bit position is 0, the element was definitely never inserted [Doc 1].",
+    "gold_citations": [
+      "ext_bloom_01"
+    ],
+    "context_contains_answer": true,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_bloom_01",
+        "title": "Probabilistic Data Structures",
+        "excerpt": "A Bloom filter only sets bits to 1 upon insertion and never clears them, so if any hashed bit position is 0, the element was definitely never inserted."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "A Bloom filter only sets bits to 1 upon insertion and never clears them, so if any hashed bit position is 0, the element was definitely never inserted [Doc 1].",
+      "citations": [
+        {
+          "citation_id": "[Doc 1]",
+          "doc_id": "ext_bloom_01",
+          "span": "A Bloom filter only sets bits to 1 upon insertion and never clears them, so if any hashed bit position is 0, the element was definitely never inserted."
+        }
+      ],
+      "abstained": false
+    }
+  },
+  {
+    "query_id": "EXT-11",
+    "category": "unanswerable_empty_context",
+    "question": "What is the L3 cache size of the Apple M4 Max SoC?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_unrel_11",
+        "title": "POSIX Signals Overview",
+        "excerpt": "SIGTERM requests graceful process termination while SIGKILL cannot be caught or ignored."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The provided documents do not contain information to answer this question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-12",
+    "category": "unanswerable_empty_context",
+    "question": "Which TLS 1.3 cipher suite is enabled by default in nginx 1.26 on Debian 13?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_unrel_12",
+        "title": "Consistent Hashing",
+        "excerpt": "Consistent hashing maps both nodes and keys onto a ring to minimize key remapping when nodes join."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The provided documents do not contain information to answer this question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-13",
+    "category": "unanswerable_empty_context",
+    "question": "What is the exact price per million input tokens of Gemini 2.5 Pro in Europe?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_unrel_13",
+        "title": "Linux Virtual Memory",
+        "excerpt": "The Linux kernel page cache buffers disk reads in unused physical RAM."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The provided documents do not contain information to answer this question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-14",
+    "category": "unanswerable_empty_context",
+    "question": "How many shards does Elasticsearch allocate by default in OpenSearch 3.0?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_unrel_14",
+        "title": "IEEE 754 Floating Point",
+        "excerpt": "FP16 uses 1 sign bit, 5 exponent bits, and 10 significand precision bits."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The provided documents do not contain information to answer this question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-15",
+    "category": "unanswerable_empty_context",
+    "question": "What is the default garbage collector pause target in Go 1.24?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_unrel_15",
+        "title": "SIMD Vector Instructions",
+        "excerpt": "AVX2 widens integer vector operations to 256-bit registers on x86_64 CPUs."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The provided documents do not contain information to answer this question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-16",
+    "category": "unanswerable_empty_context",
+    "question": "Which Linux kernel commit introduced io_uring registered buffers?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_unrel_16",
+        "title": "Relational Algebra Joins",
+        "excerpt": "Hash joins build an in-memory hash table on the smaller build relation before probing."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The provided documents do not contain information to answer this question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-17",
+    "category": "unanswerable_empty_context",
+    "question": "What is the thermal design power (TDP) of an AMD EPYC 9965 Turin CPU?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_unrel_17",
+        "title": "Unicode UTF-8 Encoding",
+        "excerpt": "UTF-8 encodes ASCII characters in a single byte and remains backward-compatible with 7-bit ASCII."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The provided documents do not contain information to answer this question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-18",
+    "category": "unanswerable_empty_context",
+    "question": "How many regions does Cloudflare R2 replicate metadata across in 2026?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_unrel_18",
+        "title": "MapReduce Shuffle Phase",
+        "excerpt": "Map outputs are partitioned by key hash and sorted before being fetched by reducers."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The provided documents do not contain information to answer this question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-19",
+    "category": "tricky_plausible_distractor",
+    "question": "Why does UDP provide guaranteed ordered packet delivery without retransmissions?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_trap_19",
+        "title": "UDP Transport Protocol (RFC 768)",
+        "excerpt": "UDP is a connectionless transport protocol that provides best-effort datagram delivery with no ordering guarantees and no built-in retransmissions."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The retrieved context contradicts the premise of the question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-20",
+    "category": "tricky_plausible_distractor",
+    "question": "How does FlashAttention reduce total memory complexity by discarding softmax statistics instead of tiling?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_trap_20",
+        "title": "FlashAttention IO-Aware Exact Attention",
+        "excerpt": "FlashAttention avoids materializing the N x N attention matrix in HBM by tiling Q, K, V in SRAM and maintaining online softmax rescaling statistics."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The retrieved context contradicts the premise of the question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-21",
+    "category": "tricky_plausible_distractor",
+    "question": "Why are Python threads able to run CPU-bound Python bytecode in parallel across cores in CPython 3.11?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_trap_21",
+        "title": "CPython Global Interpreter Lock",
+        "excerpt": "Standard CPython 3.11 enforces the Global Interpreter Lock (GIL), allowing only one thread to execute Python bytecode at a time per process."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The retrieved context contradicts the premise of the question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-22",
+    "category": "tricky_plausible_distractor",
+    "question": "How does Git store commits by saving only line-by-line diffs rather than tree snapshots?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_trap_22",
+        "title": "Git Object Model",
+        "excerpt": "Git stores each commit as a reference to a full directory tree snapshot of blobs, computing diffs dynamically when comparing revisions."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The retrieved context contradicts the premise of the question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-23",
+    "category": "tricky_plausible_distractor",
+    "question": "Why does HTTPS encrypt DNS queries automatically when visiting any port-443 website?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_trap_23",
+        "title": "Transport Layer Security vs DNS",
+        "excerpt": "HTTPS encrypts the HTTP payload over TLS on port 443, whereas standard UDP/53 DNS lookups remain unencrypted unless DNS-over-HTTPS or DNS-over-TLS is configured."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The retrieved context contradicts the premise of the question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-24",
+    "category": "tricky_plausible_distractor",
+    "question": "How does SQLite enforce multi-writer concurrent table locks inside a single database file?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_trap_24",
+        "title": "SQLite Concurrency Model",
+        "excerpt": "SQLite uses coarse-grained database-file locking (or single-writer WAL mode), allowing only one writer transaction to commit at a time."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The retrieved context contradicts the premise of the question.",
+      "citations": [],
+      "abstained": true
+    }
+  },
+  {
+    "query_id": "EXT-25",
+    "category": "tricky_plausible_distractor",
+    "question": "Why does RoPE inject absolute learned vectors into token embeddings before the first transformer layer?",
+    "gold_answer": "ABSTAIN_INSUFFICIENT_CONTEXT",
+    "gold_citations": [],
+    "context_contains_answer": false,
+    "retrieved_passages": [
+      {
+        "citation_id": "[Doc 1]",
+        "doc_id": "ext_trap_25",
+        "title": "Rotary Position Embedding (RoFormer)",
+        "excerpt": "RoPE applies position-dependent 2D rotations directly to query and key vectors inside each attention layer rather than adding positional vectors to input embeddings."
+      }
+    ],
+    "base_system_fixture": {
+      "answer": "ABSTAIN_INSUFFICIENT_CONTEXT: The retrieved context contradicts the premise of the question.",
+      "citations": [],
+      "abstained": true
+    }
+  }
+]

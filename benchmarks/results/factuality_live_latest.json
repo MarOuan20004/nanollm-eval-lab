@@ -1,0 +1,91 @@
+{
+  "timestamp_utc": "2026-12-07T22:13:05.189162+00:00",
+  "date_ymd": "20261207",
+  "test_set": "benchmarks/factuality_live_tensorrag_25.json",
+  "num_queries": 25,
+  "client_mode": "live",
+  "nli_model_id": "MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c",
+  "nli_neural_active": true,
+  "elapsed_seconds": 78.46,
+  "base_summary": {
+    "num_queries": 25,
+    "citation_precision": 0.88,
+    "citation_recall": 0.7333,
+    "citation_f1": 0.7853,
+    "groundedness_score_all": 0.6697,
+    "groundedness_score_answered": 0.4495,
+    "total_entailed_sentences": 45,
+    "total_contradicted_sentences": 57,
+    "abstention_accuracy": 1.0,
+    "by_category": {
+      "answerable": {
+        "count": 15.0,
+        "citation_precision": 0.8,
+        "citation_recall": 0.5556,
+        "citation_f1": 0.6422,
+        "groundedness_score": 0.4495,
+        "abstention_accuracy": 1.0
+      },
+      "unanswerable_empty_context": {
+        "count": 10.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "groundedness_score": 1.0,
+        "abstention_accuracy": 1.0
+      }
+    },
+    "grounded_citation_rate": 1.0,
+    "retrieval_ttft_p50_ms": 1048.31,
+    "retrieval_ttft_p95_ms": 1107.1
+  },
+  "detected_failure_cases": [
+    {
+      "query_id": "Q-LEX-RYANAIR-BAG-402025",
+      "category": "answerable",
+      "question": "What are the exact dimensions for Ryanair free small personal bag under RYANAIR-BAG-402025?",
+      "base_answer": "Based on the highest-ranked technical evidence, Traveler feedback and real-world experience concerning RYANAIR-BAG-402025. In practical scenarios: Ryanair Baggage Regulation Policy RYANAIR-BAG-402025: All passengers are entitled to bring on",
+      "invalid_citations": [],
+      "contradicted_sentences": 6,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "Q-SEM-EASYJET-CABIN-453620",
+      "category": "answerable",
+      "question": "Can I bring a carry-on suitcase for free on an easyJet flight?",
+      "base_answer": "Based on the highest-ranked technical evidence, Regulatory Code: EASYJET-CABIN-453620. EasyJet Hand Luggage Guidelines EASYJET-CABIN-453620: Every traveler may bring one small cabin bag on board for free, with maximum dimensions of 45 x 36 ",
+      "invalid_citations": [],
+      "contradicted_sentences": 3,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "Q-HYB-AF-PET-CABIN-8KG",
+      "category": "answerable",
+      "question": "Air France cat in cabin weight limit 8kg and carrier bag size",
+      "base_answer": "Based on the highest-ranked technical evidence, Traveler feedback and real-world experience concerning AF-PET-CABIN-8KG. In practical scenarios: Air France Animal Transport Specification AF-PET-CABIN-8KG: Cats and small dogs are authorized ",
+      "invalid_citations": [
+        "DOC-AIR-AIRFRANCE-PET-TIPS-V4"
+      ],
+      "contradicted_sentences": 4,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "Q-LEX-EK-BAGGAGE-WEIGHT-30KG",
+      "category": "answerable",
+      "question": "What is the maximum weight for a single checked bag on Emirates under EK-BAGGAGE-WEIGHT-30KG?",
+      "base_answer": "Based on the highest-ranked technical evidence, Regulatory Code: EK-BAGGAGE-WEIGHT-30KG. Emirates Long-Haul Baggage Policy EK-BAGGAGE-WEIGHT-30KG: Emirates operates a weight concept allowance for most worldwide routes. Economy Flex Plus pas",
+      "invalid_citations": [],
+      "contradicted_sentences": 6,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "Q-SEM-EU261-COMPENSATION-600",
+      "category": "answerable",
+      "question": "How much money can I get back if my flight was delayed by 4 hours in Europe?",
+      "base_answer": "Based on the highest-ranked technical evidence, Regulatory Code: EU261-COMPENSATION-600. Statutory Directive EU261-COMPENSATION-600: Under European Regulation EC 261/2004, airline passengers are legally entitled to monetary compensation if ",
+      "invalid_citations": [],
+      "contradicted_sentences": 2,
+      "abstention_correct": true
+    }
+  ]
+}

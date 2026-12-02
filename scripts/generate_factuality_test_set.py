@@ -42,15 +42,15 @@ def build_50_factuality_queries() -> list[dict[str, Any]]:
             ],
         ),
         (
-            "What is the target Retrieval TTFT on CPU for POST /v1/query/stream?",
-            "The target Retrieval TTFT on CPU before emitting the first SSE citations event is under 80 ms [Doc 1].",
-            ["doc_sse_ttft_04"],
+            "How much does ONNX INT8 dynamic quantization reduce Cross-Encoder P95 latency on CPU?",
+            "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 latency versus 1355.45 ms for PyTorch FP32, a 46.9% reduction [Doc 1].",
+            ["doc_onnx_int8_04"],
             [
                 {
                     "citation_id": "[Doc 1]",
-                    "doc_id": "doc_sse_ttft_04",
-                    "title": "SSE Streaming TTFT",
-                    "excerpt": "The POST /v1/query/stream endpoint emits a structured SSE citations event with a target Retrieval TTFT under 80 ms on CPU.",
+                    "doc_id": "doc_onnx_int8_04",
+                    "title": "CPU Reranker Latency Benchmark (K=30)",
+                    "excerpt": "Under the unified K=30 CPU benchmark, ONNX INT8 dynamic quantization achieves 720.24 ms P95 Retrieval TTFT compared to 1355.45 ms for PyTorch FP32 (46.9% reduction).",
                 }
             ],
         ),

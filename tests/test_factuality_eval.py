@@ -12,6 +12,7 @@ from nanollm.tensor_rag_client import (
     TensorRAGClient,
     parse_sse_lines,
 )
+from scripts.generate_external_test_set import build_25_external_queries
 from scripts.generate_factuality_test_set import build_50_factuality_queries
 
 
@@ -110,3 +111,18 @@ def test_sse_parser_and_mocked_tensor_rag_client(tmp_path: Path) -> None:
     res = client.query_stream_sync(first_q)
     assert res.query == first_q
     assert len(res.retrieved_passages) >= 1
+
+
+def test_external_held_out_test_set_stratification() -> None:
+    """Verify the 25-query external held-out test set stratification and non-circularity."""
+    items = build_25_external_queries()
+    assert len(items) == 25
+    cats = [it["category"] for it in items]
+    assert cats.count("answerable") == 10
+    assert cats.count("unanswerable_empty_context") == 8
+    assert cats.count("tricky_plausible_distractor") == 7
+    for it in items:
+        q_low = it["question"].lower()
+        assert "tensorrag" not in q_low
+        assert "nanollm" not in q_low
+        assert "supply chain" not in q_low

@@ -1,9 +1,12 @@
 {
-  "timestamp_utc": "2026-11-15T03:48:05.687440+00:00",
-  "date_ymd": "20261115",
+  "timestamp_utc": "2026-12-07T22:08:10.617828+00:00",
+  "date_ymd": "20261207",
+  "test_set": "benchmarks/factuality_test_set_50.json",
+  "num_queries": 50,
   "client_mode": "mock",
   "nli_model_id": "MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c",
-  "elapsed_seconds": 123.72,
+  "nli_neural_active": true,
+  "elapsed_seconds": 44.51,
   "base_summary": {
     "num_queries": 50,
     "citation_precision": 0.74,
@@ -17,61 +20,30 @@
     "by_category": {
       "answerable": {
         "count": 20.0,
+        "citation_precision": 0.9,
+        "citation_recall": 1.0,
         "citation_f1": 0.9333,
         "groundedness_score": 0.9,
         "abstention_accuracy": 1.0
       },
       "unanswerable_empty_context": {
         "count": 15.0,
+        "citation_precision": 0.6667,
+        "citation_recall": 0.6667,
         "citation_f1": 0.6667,
         "groundedness_score": 0.6667,
         "abstention_accuracy": 0.6667
       },
       "tricky_plausible_distractor": {
         "count": 15.0,
+        "citation_precision": 0.6,
+        "citation_recall": 0.6,
         "citation_f1": 0.6,
         "groundedness_score": 0.6,
         "abstention_accuracy": 0.6
       }
-    }
-  },
-  "qlora_summary": {
-    "num_queries": 50,
-    "citation_precision": 0.26,
-    "citation_recall": 0.26,
-    "citation_f1": 0.26,
-    "groundedness_score_all": 0.115,
-    "groundedness_score_answered": 0.115,
-    "total_entailed_sentences": 16,
-    "total_contradicted_sentences": 144,
-    "abstention_accuracy": 0.4,
-    "by_category": {
-      "answerable": {
-        "count": 20.0,
-        "citation_f1": 0.0,
-        "groundedness_score": 0.0625,
-        "abstention_accuracy": 1.0
-      },
-      "unanswerable_empty_context": {
-        "count": 15.0,
-        "citation_f1": 0.2,
-        "groundedness_score": 0.3,
-        "abstention_accuracy": 0.0
-      },
-      "tricky_plausible_distractor": {
-        "count": 15.0,
-        "citation_f1": 0.6667,
-        "groundedness_score": 0.0,
-        "abstention_accuracy": 0.0
-      }
-    }
-  },
-  "deltas_qlora_minus_base": {
-    "citation_precision_delta": -0.48,
-    "citation_recall_delta": -0.52,
-    "citation_f1_delta": -0.4933,
-    "groundedness_all_delta": -0.625,
-    "abstention_accuracy_delta": -0.38
+    },
+    "grounded_citation_rate": 0.96
   },
   "detected_failure_cases": [
     {
@@ -129,5 +101,58 @@
       "contradicted_sentences": 1,
       "abstention_correct": false
     }
-  ]
+  ],
+  "adapter_metadata": {
+    "adapter_base_model": "EleutherAI/pythia-70m",
+    "adapter_quantization": "fp32_cpu",
+    "adapter_num_steps": 80,
+    "adapter_initial_loss": 4.11693,
+    "adapter_final_loss": 0.73332,
+    "adapter_trainable_pct": 0.417
+  },
+  "qlora_summary": {
+    "num_queries": 50,
+    "citation_precision": 0.44,
+    "citation_recall": 0.46,
+    "citation_f1": 0.4467,
+    "groundedness_score_all": 0.68,
+    "groundedness_score_answered": 0.3043,
+    "total_entailed_sentences": 7,
+    "total_contradicted_sentences": 17,
+    "abstention_accuracy": 0.66,
+    "by_category": {
+      "answerable": {
+        "count": 20.0,
+        "citation_precision": 0.2,
+        "citation_recall": 0.25,
+        "citation_f1": 0.2167,
+        "groundedness_score": 0.45,
+        "abstention_accuracy": 0.75
+      },
+      "unanswerable_empty_context": {
+        "count": 15.0,
+        "citation_precision": 0.5333,
+        "citation_recall": 0.5333,
+        "citation_f1": 0.5333,
+        "groundedness_score": 1.0,
+        "abstention_accuracy": 0.5333
+      },
+      "tricky_plausible_distractor": {
+        "count": 15.0,
+        "citation_precision": 0.6667,
+        "citation_recall": 0.6667,
+        "citation_f1": 0.6667,
+        "groundedness_score": 0.6667,
+        "abstention_accuracy": 0.6667
+      }
+    },
+    "grounded_citation_rate": 0.8
+  },
+  "deltas_qlora_minus_base": {
+    "citation_precision_delta": -0.3,
+    "citation_recall_delta": -0.32,
+    "citation_f1_delta": -0.3066,
+    "groundedness_all_delta": -0.06,
+    "abstention_accuracy_delta": -0.12
+  }
 }

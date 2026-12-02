@@ -7,6 +7,7 @@ import re
 from collections.abc import Sequence
 
 import torch
+from huggingface_hub import snapshot_download
 from pydantic import BaseModel, ConfigDict, Field
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
@@ -194,8 +195,12 @@ class NLIGroundednessEvaluator:
         self._offline_mode = False
 
         try:
-            self._tokenizer = AutoTokenizer.from_pretrained(model_id)
-            self._model = AutoModelForSequenceClassification.from_pretrained(model_id)
+            try:
+                resolved_source = snapshot_download(model_id, local_files_only=True)
+            except Exception:
+                resolved_source = model_id
+            self._tokenizer = AutoTokenizer.from_pretrained(resolved_source)
+            self._model = AutoModelForSequenceClassification.from_pretrained(resolved_source)
             self._model.to(torch.device("cpu"))
             self._model.eval()
             self._resolve_label_indices()

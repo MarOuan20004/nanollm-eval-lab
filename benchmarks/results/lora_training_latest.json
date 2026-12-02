@@ -1,0 +1,344 @@
+{
+  "base_model_id": "EleutherAI/pythia-70m",
+  "quantization": "fp32_cpu",
+  "dry_run": false,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "learning_rate": 0.0005,
+  "batch_size": 2,
+  "grad_accum_steps": 2,
+  "target_modules": [
+    "query_key_value",
+    "dense"
+  ],
+  "trainable_params": 294912,
+  "total_params": 70721536,
+  "trainable_pct": 0.417,
+  "num_steps": 80,
+  "initial_loss": 4.11693,
+  "final_loss": 0.73332,
+  "loss_history": [
+    {
+      "step": 1,
+      "loss": 4.11693
+    },
+    {
+      "step": 2,
+      "loss": 3.7221
+    },
+    {
+      "step": 3,
+      "loss": 3.50234
+    },
+    {
+      "step": 4,
+      "loss": 3.14125
+    },
+    {
+      "step": 5,
+      "loss": 2.88717
+    },
+    {
+      "step": 6,
+      "loss": 3.19904
+    },
+    {
+      "step": 7,
+      "loss": 2.75494
+    },
+    {
+      "step": 8,
+      "loss": 3.83084
+    },
+    {
+      "step": 9,
+      "loss": 3.51573
+    },
+    {
+      "step": 10,
+      "loss": 3.70715
+    },
+    {
+      "step": 11,
+      "loss": 3.64511
+    },
+    {
+      "step": 12,
+      "loss": 2.71355
+    },
+    {
+      "step": 13,
+      "loss": 2.60935
+    },
+    {
+      "step": 14,
+      "loss": 2.04709
+    },
+    {
+      "step": 15,
+      "loss": 2.17019
+    },
+    {
+      "step": 16,
+      "loss": 1.65731
+    },
+    {
+      "step": 17,
+      "loss": 1.57867
+    },
+    {
+      "step": 18,
+      "loss": 2.21007
+    },
+    {
+      "step": 19,
+      "loss": 1.8333
+    },
+    {
+      "step": 20,
+      "loss": 2.37377
+    },
+    {
+      "step": 21,
+      "loss": 1.89514
+    },
+    {
+      "step": 22,
+      "loss": 2.1376
+    },
+    {
+      "step": 23,
+      "loss": 2.3133
+    },
+    {
+      "step": 24,
+      "loss": 1.61598
+    },
+    {
+      "step": 25,
+      "loss": 1.91479
+    },
+    {
+      "step": 26,
+      "loss": 1.42383
+    },
+    {
+      "step": 27,
+      "loss": 1.61699
+    },
+    {
+      "step": 28,
+      "loss": 1.02872
+    },
+    {
+      "step": 29,
+      "loss": 0.98341
+    },
+    {
+      "step": 30,
+      "loss": 1.83777
+    },
+    {
+      "step": 31,
+      "loss": 1.44037
+    },
+    {
+      "step": 32,
+      "loss": 1.4115
+    },
+    {
+      "step": 33,
+      "loss": 1.16749
+    },
+    {
+      "step": 34,
+      "loss": 1.49092
+    },
+    {
+      "step": 35,
+      "loss": 1.67881
+    },
+    {
+      "step": 36,
+      "loss": 1.14265
+    },
+    {
+      "step": 37,
+      "loss": 1.63339
+    },
+    {
+      "step": 38,
+      "loss": 1.22373
+    },
+    {
+      "step": 39,
+      "loss": 1.50359
+    },
+    {
+      "step": 40,
+      "loss": 0.9112
+    },
+    {
+      "step": 41,
+      "loss": 0.86081
+    },
+    {
+      "step": 42,
+      "loss": 1.57192
+    },
+    {
+      "step": 43,
+      "loss": 1.31839
+    },
+    {
+      "step": 44,
+      "loss": 1.15751
+    },
+    {
+      "step": 45,
+      "loss": 0.89728
+    },
+    {
+      "step": 46,
+      "loss": 1.18773
+    },
+    {
+      "step": 47,
+      "loss": 1.45579
+    },
+    {
+      "step": 48,
+      "loss": 0.9092
+    },
+    {
+      "step": 49,
+      "loss": 1.55984
+    },
+    {
+      "step": 50,
+      "loss": 1.10795
+    },
+    {
+      "step": 51,
+      "loss": 1.53227
+    },
+    {
+      "step": 52,
+      "loss": 0.87523
+    },
+    {
+      "step": 53,
+      "loss": 0.7162
+    },
+    {
+      "step": 54,
+      "loss": 1.36986
+    },
+    {
+      "step": 55,
+      "loss": 1.17715
+    },
+    {
+      "step": 56,
+      "loss": 0.88951
+    },
+    {
+      "step": 57,
+      "loss": 0.724
+    },
+    {
+      "step": 58,
+      "loss": 0.9679
+    },
+    {
+      "step": 59,
+      "loss": 1.3645
+    },
+    {
+      "step": 60,
+      "loss": 0.99452
+    },
+    {
+      "step": 61,
+      "loss": 1.46064
+    },
+    {
+      "step": 62,
+      "loss": 0.90448
+    },
+    {
+      "step": 63,
+      "loss": 1.35768
+    },
+    {
+      "step": 64,
+      "loss": 0.78861
+    },
+    {
+      "step": 65,
+      "loss": 0.67837
+    },
+    {
+      "step": 66,
+      "loss": 1.23607
+    },
+    {
+      "step": 67,
+      "loss": 1.15185
+    },
+    {
+      "step": 68,
+      "loss": 0.79513
+    },
+    {
+      "step": 69,
+      "loss": 0.58279
+    },
+    {
+      "step": 70,
+      "loss": 0.90016
+    },
+    {
+      "step": 71,
+      "loss": 1.2362
+    },
+    {
+      "step": 72,
+      "loss": 0.80489
+    },
+    {
+      "step": 73,
+      "loss": 1.29452
+    },
+    {
+      "step": 74,
+      "loss": 0.85054
+    },
+    {
+      "step": 75,
+      "loss": 1.12681
+    },
+    {
+      "step": 76,
+      "loss": 0.72741
+    },
+    {
+      "step": 77,
+      "loss": 0.6173
+    },
+    {
+      "step": 78,
+      "loss": 1.23162
+    },
+    {
+      "step": 79,
+      "loss": 1.05212
+    },
+    {
+      "step": 80,
+      "loss": 0.73332
+    }
+  ],
+  "elapsed_seconds": 21.85,
+  "adapter_dir": "artifacts/lora_pythia70m_cited_qa/adapter"
+}
