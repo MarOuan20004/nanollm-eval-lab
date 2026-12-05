@@ -9,16 +9,16 @@ on:
 jobs:
   lint-and-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: "pip"
 
       - name: Install CPU dependencies
@@ -26,11 +26,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Lint and Type Check (Ruff + Mypy)
+      - name: Lint, Format, and Type Check (Ruff + Mypy)
         run: |
           ruff check src/ scripts/ tests/
+          ruff format --check src/ scripts/ tests/
           mypy src/
 
       - name: Run Fast Unit & NLI Discrimination Tests (No Qdrant, No GPU)
         run: |
-          pytest -m "not slow and not gpu" -v
+          pytest -m "not slow and not gpu" --cov=src/nanollm --cov-report=term-missing -v

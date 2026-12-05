@@ -1,166 +1,196 @@
 # NanoLLM-Eval-Lab
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.3%2B-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![HuggingFace PEFT](https://img.shields.io/badge/PEFT-QLoRA%204--bit-FFD21E.svg)](https://huggingface.co/docs/peft/)
+[![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![PyTorch 2.3+](https://img.shields.io/badge/PyTorch-2.3%2B-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![PEFT LoRA / QLoRA](https://img.shields.io/badge/PEFT-LoRA%20%2F%20QLoRA-FFD21E.svg)](https://huggingface.co/docs/peft/)
+[![CI](https://github.com/MarOuan20004/nanollm-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/MarOuan20004/nanollm-eval-lab/actions/workflows/ci.yml)
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-000000.svg)](https://github.com/astral-sh/ruff)
-[![Type Checked: Mypy](https://img.shields.io/badge/Type%20Checked-Mypy%20Strict-blue.svg)](https://mypy-lang.org/)
+[![Type Checked: Mypy](https://img.shields.io/badge/Type%20Checked-Mypy-blue.svg)](https://mypy-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **PyTorch Decoder-Only Transformer from Scratch, Incremental Key-Value Caching, 4-bit NF4 QLoRA Fine-Tuning, and Automated Factuality Evaluation Suite.**
+> **Research & Evaluation Lab:** PyTorch Decoder-Only Transformer trained from scratch on TinyStories with KV-Cache Roofline benchmarks, architectural ablations, CPU/GPU LoRA/QLoRA fine-tuning, and live/offline RAG factuality auditing.
 
 **Author:** [Marwane Hajjy](https://github.com/MarOuan20004) (Grenoble INP - Ensimag & M2 AI UGA)  
-**Domain:** Generative AI Architecture, LLM Systems Optimization & Factuality Benchmarking
+**Scope:** Compact research & evaluation laboratory (`src/nanollm/` contains 5 core modules). Designed for reproducible CPU experimentation and optional CUDA QLoRA runs via `.[gpu]`.
 
 ---
 
-## Overview & Architecture
+## Architecture Overview
 
-NanoLLM-Eval-Lab is a modular research engineering repository addressing two core pillars of generative language modeling:
-1. **Low-Level Transformer Mechanics**: Implementing an autoregressive decoder-only Transformer from scratch in PyTorch with modern architectural components (Rotary Positional Embeddings, RMSNorm, SwiGLU) and verifying incremental Key-Value Caching numerical parity and computational complexity scaling.
-2. **Grounded Generation & Factuality Auditing**: Adapting open-weight foundation models via parameter-efficient 4-bit NormalFloat (NF4) QLoRA for cited question answering, and auditing factual fidelity via deterministic citation verification, CPU-based Natural Language Inference (NLI) groundedness scoring, and legitimate abstention accuracy.
-
-```
-                           NANOLLM-EVAL-LAB ARCHITECTURE
-                           
-    +--------------------------------------------------------------------------+
-    | PILLAR 1: AUTOREGRESSIVE DECODER-ONLY TRANSFORMER (PYTORCH)              |
-    |                                                                          |
-    |   Input IDs (B, T) ---> Embedding ---> RMSNorm ---> TransformerBlock x N |
-    |                                                              |           |
-    |   +----------------------------------------------------------+           |
-    |   | Block Components:                                                    |
-    |   |   • Rotary Positional Embedding (RoPE): R_{Theta, m}^d on Q & K      |
-    |   |   • Causal Self-Attention with Modular KV-Cache:                     |
-    |   |       forward(x, past_kv) -> (out, (past_k ++ k, past_v ++ v))      |
-    |   |   • Gated SwiGLU Feed-Forward: (SiLU(x W_gate) * (x W_up)) W_down    |
-    |   +----------------------------------------------------------+           |
-    |                                                              v           |
-    |   Final RMSNorm ---> LM Head (tied weights) ---> Next-Token Logits (B,T,V)|
-    +--------------------------------------------------------------------------+
-                                       |
-                                       v
-    +--------------------------------------------------------------------------+
-    | PILLAR 2: 4-BIT NF4 QLORA FINE-TUNING & INFERENCE CONTRACT               |
-    |                                                                          |
-    |   • Base Model: Qwen/Qwen2.5-1.5B (frozen 4-bit NormalFloat weights)     |
-    |   • Adapters: Low-rank adapters (r=16, alpha=32) on all linear layers    |
-    |   • Output Schema: {"answer": str, "citations": list, "abstained": bool} |
-    +--------------------------------------------------------------------------+
-                                       |
-                                       v
-    +--------------------------------------------------------------------------+
-    | PILLAR 3: AUTOMATED FACTUALITY EVALUATION SUITE                          |
-    |                                                                          |
-    |   • Exact Citation Matching: Zero tolerance on document IDs & spans      |
-    |   • NLI Groundedness: DeBERTa-v3-small premise-hypothesis scoring on CPU |
-    |   • Legitimate Abstention: Exact matching against unanswerable queries   |
-    +--------------------------------------------------------------------------+
-```
+1. **Decoder-Only Transformer (`src/nanollm/model.py`, `src/nanollm/attention_kv.py`)**:
+   - Configurable positional encodings (`rope`, `sinusoidal`, `none`), normalization (`rmsnorm`, `layernorm`), and feed-forward blocks (`swiglu`, `gelu`).
+   - Incremental `forward(x, past_kv) -> (out, new_past_kv)` KV-cache verified against full-sequence passes (`||logits_no_cache - logits_kv_cache||_inf < 1e-5`) plus `temperature` / `top_k` sampling.
+   - Trained from scratch on TinyStories (`scripts/train_nano.py`) with a ByteLevel BPE tokenizer and interactive CLI generation (`scripts/generate.py`).
+2. **PEFT LoRA / 4-bit NF4 QLoRA Pipeline (`src/nanollm/qlora_finetune.py`)**:
+   - Supervised training with prompt-token `-100` loss masking (`build_supervised_batch`) and gradient accumulation targeting `{answer, citations, abstained}` JSON output.
+   - **CPU mode (`pip install -e ".[dev]"`)**: FP32 LoRA (`EleutherAI/pythia-70m`).
+   - **CUDA GPU mode (`pip install -e ".[dev,gpu]"`)**: 4-bit NormalFloat (`bitsandbytes` NF4 + double quantization) on `Qwen/Qwen2.5-1.5B`.
+3. **Factuality Evaluation & Live TensorRAG SSE Client (`src/nanollm/factuality_eval.py`, `src/nanollm/tensor_rag_client.py`)**:
+   - **Citation Precision / Recall / F1 + Grounded Citation Rate**: Zero-tolerance verification of document IDs and normalized verbatim spans.
+   - **CPU NLI Groundedness**: Sentence-level entailment via `MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c` ($P(\text{entailment}) > 0.5$) resolved from local cache snapshot when offline.
+   - **Abstention Accuracy**: Binary evaluation against context-contains-answer ground truth across three distinct suites (live TensorRAG SSE, synthetic regression mock, and domain-independent external held-out mock).
 
 ---
 
-## Key Experimental Results
+## Experimental Results
 
-### 1. Key-Value Caching Benchmark: Complexity & Latency Reduction
+All numbers below are copied directly from [`benchmarks/results/`](benchmarks/results/) JSON reports generated on a 12-core x86_64 CPU (`PyTorch 2.15.0+cu132`, CUDA disabled).
 
-Generating $T$ tokens sequentially without caching recomputes attention over the entire sequence at every step $t \in [1, T]$, incurring quadratic attention operations $\mathcal{O}(T^2)$ per step and cubic total FLOPs $\mathcal{O}(T^3)$. Caching past key and value tensors reduces per-step attention to $\mathcal{O}(T)$ and total sequence complexity to $\mathcal{O}(T^2)$.
+### 1. Key-Value Caching Benchmark & Roofline Analysis
 
-Empirical benchmark measured on 12-core CPU hardware (`python3 scripts/benchmark_kv_cache.py`):
+Measured via `python3 scripts/benchmark_kv_cache.py --lengths 64 128 256 512 1024` ([`benchmarks/results/kv_cache_bench_latest.json`](benchmarks/results/kv_cache_bench_latest.json)):
 
-| Sequence Length $L$ | No-Cache Latency (ms) | With KV-Cache Latency (ms) | Speedup Factor | Peak RAM No-Cache (KB) | Peak RAM KV-Cache (KB) | Theoretical FLOPs Ratio |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **64** | 272.05 | **164.13** | **1.66x** | 16.5 | 529.3 | 30.26x |
-| **128** | 721.62 | **365.46** | **1.97x** | 16.5 | 1041.2 | 63.76x |
-| **256** | 2018.53 | **488.75** | **4.13x** | 16.4 | 2065.2 | 130.30x |
-| **512** | 10938.57 | **2048.59** | **5.34x** | 16.5 | 4113.3 | 266.22x |
-| **1024** | 81498.11 | **6240.77** | **13.06x** | 16.5 | 8209.3 | 549.21x |
+| Length $L$ | No-Cache (ms) | KV-Cache (ms) | Speedup | KV-Cache Footprint (KB) | FLOPs No-Cache (M) | FLOPs KV-Cache (M) | FLOPs Ratio | No-Cache (GFLOP/s) | KV-Cache (GFLOP/s) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **64** | 117.78 | **56.34** | **2.09x** | 512.0 | 14509.70 | 479.43 | 30.26x | 123.19 | 8.51 |
+| **128** | 439.19 | **124.34** | **3.53x** | 1024.0 | 62653.37 | 982.61 | 63.76x | 142.66 | 7.90 |
+| **256** | 1786.95 | **588.87** | **3.03x** | 2048.0 | 265727.67 | 2039.32 | 130.30x | 148.70 | 3.46 |
+| **512** | 9709.20 | **699.50** | **13.88x** | 4096.0 | 1159153.75 | 4354.05 | 266.22x | 119.39 | 6.22 |
+| **1024** | 66226.55 | **3360.72** | **19.71x** | 8192.0 | 5376152.08 | 9788.82 | 549.21x | 81.18 | 2.91 |
 
-```text
-Generation Latency Scaling (ms) : [###] No-Cache vs [===] With KV-Cache
------------------------------------------------------------------------
-L=  64 | No-Cache : #                                           272.1 ms
-       | KV-Cache : =                                           164.1 ms (1.66x)
-L= 128 | No-Cache : #                                           721.6 ms
-       | KV-Cache : =                                           365.5 ms (1.97x)
-L= 256 | No-Cache : #                                          2018.5 ms
-       | KV-Cache : =                                           488.8 ms (4.13x)
-L= 512 | No-Cache : #####                                     10938.6 ms
-       | KV-Cache : =                                          2048.6 ms (5.34x)
-L=1024 | No-Cache : ########################################  81498.1 ms
-       | KV-Cache : ===                                        6240.8 ms (13.06x)
+**Why FLOPs reduction (549.21x) exceeds wall-clock speedup (19.71x):**
+- Without caching, full-sequence passes run compute-bound dense matrix-matrix multiplies (`SGEMM`) at **81.18–148.70 GFLOP/s**.
+- With KV-caching, incremental `seq_len = 1` decoding executes memory-bandwidth-bound matrix-vector products (`GEMV`) at **2.91–8.51 GFLOP/s**, alongside per-step Python/ATen dispatch and `torch.cat` reallocation overhead.
+- Eliminating redundant quadratic recomputation still yields a **19.71x** wall-clock speedup at `L=1024` while maintaining exact logit parity ($\|\text{logits}_{\text{no\_cache}} - \text{logits}_{\text{kv\_cache}}\|_{\infty} < 10^{-5}$).
+
+---
+
+### 2. Trained `NanoDecoderLM` on TinyStories & Text Generation
+
+Trained from scratch on 4,000 TinyStories validation stories (`1,041,028` train tokens, `99,313` strictly held-out val tokens, ByteLevel BPE `vocab_size=1024`, `n_layers=4`, `d_model=192`, `n_heads=6`, `1,967,808` parameters) via `python3 scripts/train_nano.py --steps 600` ([`benchmarks/results/nano_training_latest.json`](benchmarks/results/nano_training_latest.json)):
+
+- **Training time:** `193.17 s` on 12-core CPU (`6311.5 tok/s`)
+- **Held-out validation loss:** `6.9743 -> 2.8723` (final train loss `3.0211`)
+- **Held-out validation perplexity:** **`1068.81 -> 17.68`**
+
+| Step | Train Loss | Val Loss | Val Perplexity |
+| :---: | :---: | :---: | :---: |
+| 0 | — | 6.9743 | 1068.81 |
+| 100 | 4.7001 | 4.3613 | 78.36 |
+| 200 | 3.6791 | 3.5756 | 35.71 |
+| 300 | 3.3650 | 3.2631 | 26.13 |
+| 400 | 3.1717 | 3.0491 | 21.10 |
+| 500 | 2.9732 | 2.9350 | 18.82 |
+| 600 | 3.0211 | 2.8723 | 17.68 |
+
+**Verbatim Sample Generations** (`use_kv_cache=True`, `temperature=0.8`, `top_k=30`):
+
+> **Prompt:** `Once upon a time, a little`  
+> Once upon a time, a little girl named Lily. She was a big, but Sarah loved to play with her room and Lily were playing with her toys in the park when she saw a big tree. Her mom heard arms and wanted to eat it. But she
+
+> **Prompt:** `Tom and his mom went to`  
+> Tom and his mom went to the park. But the little girl was a bigger and he decided to go home.  
+> The davy man asked Lily what was done, but the duck was so happy. She ran to the park and started
+
+Reproduce generation on a trained checkpoint:
+```bash
+python3 scripts/generate.py --prompt "Once upon a time, a little" --max-new-tokens 80 --temperature 0.8 --top-k 30
 ```
 
-**Numerical Parity Guarantee:** In all conditions, greedy output tokens and logits are verified identical up to machine epsilon:
-$$\|\text{logits}_{\text{no\_cache}} - \text{logits}_{\text{kv\_cache}}\|_{\infty} < 10^{-5}$$
+---
+
+### 3. Architectural Ablation Study (TinyStories, 250 Steps)
+
+Controlled parameter-matched comparison (`seed=42`, `d_model=192`, `n_heads=6`, `n_layers=4`, `seq_len=128`, `batch_size=16`) via `python3 scripts/run_ablation.py --steps 250` ([`benchmarks/results/ablation_latest.json`](benchmarks/results/ablation_latest.json)):
+
+| Variant | Params | Train Loss | Val Loss | Val Perplexity | Delta PPL vs Baseline | ms / step |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **RoPE + RMSNorm + SwiGLU (Baseline)** | 1,967,808 | 3.7738 | 3.6913 | **40.10** | 0.00 (ref) | 378.7 |
+| **Sinusoidal + RMSNorm + SwiGLU (ADR-001)** | 1,967,808 | 4.1491 | 4.0612 | **58.05** | +17.95 | 408.7 |
+| **No-PE + RMSNorm + SwiGLU (ADR-001)** | 1,967,808 | 3.9368 | 3.8838 | **48.61** | +8.51 | 397.5 |
+| **RoPE + LayerNorm + SwiGLU (ADR-002)** | 1,969,536 | 3.7693 | 3.6860 | **39.88** | -0.21 | 303.5 |
+| **RoPE + RMSNorm + GELU (ADR-003)** | 1,967,808 | 3.7621 | 3.6740 | **39.41** | -0.68 | 320.5 |
+
+**Honest takeaway:**
+- **ADR-001 (RoPE) is strongly confirmed:** RoPE outperforms No-PE by **-8.51 PPL** and Vaswani additive Sinusoidal PE by **-17.95 PPL** at 250 steps.
+- **ADR-002 & ADR-003 at 2M scale:** `LayerNorm` (`39.88` PPL) and parameter-matched `GELU` (`39.41` PPL) match or slightly edge out custom Python `RMSNorm + SwiGLU` (`40.10` PPL) at this tiny parameter/step budget and run faster per step on eager CPU due to PyTorch's fused C++ `nn.LayerNorm` and `F.gelu` kernels.
 
 ---
 
-### 2. Factuality Evaluation Suite: Base vs. QLoRA Adapted
+### 4. Factuality Evaluation (Live TensorRAG, Mock Regression & External Held-Out)
 
-The factuality evaluation suite evaluates 50 stratified queries (`benchmarks/factuality_test_set_50.json`) across three distinct failure axes:
+All three evaluations ran with neural CPU NLI active (`MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c`, `nli_neural_active: true`).
 
-| Metric | Base Zero-Shot | QLoRA Adapted | Delta (QLoRA - Base) | Primary Objective |
-| :--- | :---: | :---: | :---: | :--- |
-| **Citation Precision** | 0.7400 | 0.2600 | -0.4800 | Fraction of emitted citations existing in retrieved context |
-| **Citation Recall** | 0.7800 | 0.2600 | -0.5200 | Coverage of ground-truth reference documents cited |
-| **Citation F1 Score** | 0.7533 | 0.2600 | -0.4933 | Harmonic mean of attribution precision and recall |
-| **NLI Groundedness (Global)** | 0.7400 | 0.1150 | -0.6250 | Fraction of generated sentences entailed by context ($P > 0.5$) |
-| **NLI Groundedness (Answered)** | 0.5806 | 0.1150 | -0.4656 | Groundedness score restricted to non-abstained queries |
-| **Contradicted Claims (Total)** | 15 | 144 | +129 | Count of sentences explicitly contradicting context |
-| **Abstention Accuracy** | 0.7800 | 0.4000 | -0.3800 | Legitimate refusal accuracy on unanswerable/distractor queries |
+#### A. Live TensorRAG-Engine SSE Audit (25 Queries)
+Executed live via `bash scripts/run_live_eval.sh` against `POST /v1/query/stream` (`TensorRAG-Engine` in `deterministic_extractive` mode backed by ephemeral in-memory Qdrant + `corpus.jsonl`, `15` corpus queries + `10` out-of-domain abstention queries, [`benchmarks/results/factuality_live_latest.json`](benchmarks/results/factuality_live_latest.json)):
 
----
+- **Live Retrieval TTFT:** P50 **`1048.31 ms`** | P95 **`1107.10 ms`** (elapsed `78.46 s`)
+- **Citation Precision / Recall / F1 (Corpus Gold):** `0.8800` / `0.7333` / **`0.7853`**
+- **Grounded Citation Rate (ID + Span Valid):** **`1.0000`**
+- **NLI Groundedness (Global / Answered):** `0.6697` / `0.4495` (`57` contradicted sentences)
+- **Abstention Accuracy:** **`1.0000`** (`15/15` answered + `10/10` OOD refused)
 
-### 3. Failure Mode Analysis (Base System Vulnerabilities)
+*Observed limitation:* Even though `Grounded Citation Rate` is `1.0000`, `NLI Groundedness (Answered)` reads `0.4495` because concatenating 3 multi-sentence retrieved passages exceeds DeBERTa's `512`-token premise window and truncates sentences from lower-ranked citations.
 
-Detailed inspection of baseline generation logs exposed three canonical failure modes:
+#### B. Synthetic Project Regression (50 Queries, Mock) & External Held-Out (25 Queries, Mock)
+Note: Both suites below run `TensorRAGClient` in `mode="mock"` (deterministic baseline fixtures, no live Qdrant) to isolate the evaluation harness and benchmark the **80-step CPU FP32 LoRA adapter** (`EleutherAI/pythia-70m`, `294,912 / 70,721,536` = `0.417%` trainable params, loss `4.11693 -> 0.73332` in `21.85 s`, [`benchmarks/results/lora_training_latest.json`](benchmarks/results/lora_training_latest.json)):
 
-1. **Attribution Hallucination (`invalid_citations` detected)**:
-   - *Example (`Q03`)*: Base model cited non-existent reference `[Doc 9]`, despite only `[Doc 1]` and `[Doc 2]` being retrieved by the ranker.
-   - *Root Cause*: Pre-training exposure to academic texts with arbitrary reference numbers; without structured fine-tuning, the model treats citation markers as decorative stylistic tokens.
-2. **Contextual Contradiction (`contradicted_sentences > 0`)**:
-   - *Example (`Q36`)*: The model claimed sub-12 ms latency on an NVIDIA A100 GPU, whereas retrieved documentation explicitly stated CPU-only execution without CUDA acceleration.
-   - *Root Cause*: Internal parametric memory dominates over short contextual evidence when queries touch high-frequency pre-training terms.
-3. **Failure to Abstain on Out-of-Context Prompts (`abstention_ok = False`)**:
-   - *Example (`Q21`)*: When asked for PCIe bandwidth on unrelated hardware context, the base model hallucinated numerical specifications instead of refusing.
-   - *Root Cause*: Standard prompting lacks explicit probability calibration for refusal tokens (`ABSTAIN_INSUFFICIENT_CONTEXT`).
+| Suite (Mode) | Variant | Citation P | Citation R | Citation F1 | Grounded Cit Rate | NLI Groundedness (Global / Answered) | Contradicted | Abstention Acc |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **50-Query Regression (`mock`)** | Mock Baseline | 0.7400 | 0.7800 | 0.7533 | 0.9600 | 0.7400 / 0.5806 | 15 | 0.7800 |
+| [`factuality_eval_latest.json`](benchmarks/results/factuality_eval_latest.json) | CPU LoRA (Pythia-70M) | 0.4400 | 0.4600 | 0.4467 | 0.8000 | 0.6800 / 0.3043 | 17 | 0.6600 |
+| **25-Query External (`mock`)** | Oracle Mock Baseline | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 / 1.0000 | 0 | 1.0000 |
+| [`factuality_external_latest.json`](benchmarks/results/factuality_external_latest.json) | CPU LoRA (Pythia-70M) | 0.6400 | 0.6400 | 0.6400 | 0.6800 | 0.7200 / 0.4615 | 7 | 0.4800 |
+
+#### C. Candid Analysis of CPU LoRA Results & Before/After Examples
+In [`benchmarks/results/lora_before_after_latest.md`](benchmarks/results/lora_before_after_latest.md), `EleutherAI/pythia-70m` improves dramatically over its unadapted zero-shot baseline (which produces repetitive non-JSON loops):
+- **BA-01 (Before):** `"A: You can use the HTTP/2 multiplexing to get the stream from the server. You can use the HTTP/2..."`
+- **BA-01 (After 80 LoRA steps):** `{"answer": "HTTP/2 multiplexes concurrent streams over a single TCP connection using binary framing [Doc 1].", "citations": ["[Doc 1]"], "abstained": false}`
+
+Yet **CPU LoRA still trails the extractive/mock RAG baselines** (`-0.3066` F1 on the 50-query suite, `-0.3600` F1 and `0.4800` abstention accuracy on the external 25-query suite) for concrete, reproducible reasons:
+1. **70M capacity limit:** `EleutherAI/pythia-70m` is small enough to learn the `{answer, citations, abstained}` JSON schema in 22 seconds on CPU, but frequently mismatches the `"abstained"` boolean against its own text (e.g., BA-04 emitted `"ABSTAIN_INSUFFICIENT_CONTEXT: ... [Doc 1]"` with `"abstained": false`) or echoes distractor premises.
+2. **Small SFT corpus (24 examples):** Pure SFT teaches template tokens (`[Doc 1]`, `ABSTAIN_INSUFFICIENT_CONTEXT`) more strongly than calibrated out-of-context refusal.
+3. **4-bit NF4 `Qwen/Qwen2.5-1.5B` requires CUDA:** True QLoRA (`bitsandbytes`) is packaged in `.[gpu]` (`notebooks/qlora_finetune.ipynb`) and was not run on this CPU-only host. Next steps to close the gap: run the CUDA `Qwen2.5-1.5B` notebook, enforce JSON schema via constrained decoding instead of SFT capacity, and train with DPO preference pairs on abstention vs. hallucination.
 
 ---
 
 ## Repository Structure
 
-```
+```text
 nanollm-eval-lab/
+├── .github/workflows/
+│   ├── ci.yml                            # Fast CPU CI (ruff check/format, mypy, pytest -m "not slow and not gpu")
+│   └── weekly_bench.yml                  # Weekly scheduled slow tests & KV-cache benchmark
 ├── benchmarks/
-│   ├── factuality_test_set_50.json       # 50 stratified test queries (answerable, empty, distractor)
-│   └── results/                          # Versioned and latest benchmark runs (JSON + Markdown)
-│       ├── factuality_eval_latest.md
-│       └── kv_cache_bench_latest.md
+│   ├── factuality_test_set_50.json       # 50 synthetic project-domain regression queries
+│   ├── factuality_external_25.json       # 25 domain-independent CS/ML/systems held-out queries
+│   ├── factuality_live_tensorrag_25.json # 15 TensorRAG corpus queries + 10 OOD abstention queries
+│   └── results/                          # JSON & Markdown reports (*_latest.{json,md})
 ├── docs/
-│   └── decisions.md                      # Architecture Decision Records (ADR-001 through ADR-009)
+│   └── decisions.md                      # Architecture Decision Records (ADR-001 through ADR-010)
 ├── notebooks/
-│   ├── benchmark_kv_cache.ipynb          # Google Colab T4 accelerated KV-cache benchmark
-│   └── qlora_finetune.ipynb              # Google Colab T4 4-bit NF4 fine-tuning notebook
+│   ├── benchmark_kv_cache.ipynb          # Optional Colab T4 GPU KV-cache notebook
+│   └── qlora_finetune.ipynb              # Colab T4 4-bit NF4 QLoRA notebook (Qwen2.5-1.5B)
 ├── scripts/
-│   ├── benchmark_kv_cache.py             # Reproducible CLI latency & FLOPs benchmark
-│   ├── evaluate_factuality.py            # Comparative evaluation harness (citations + NLI + abstention)
-│   └── generate_factuality_test_set.py   # Deterministic benchmark oracle dataset generator
-├── src/
-│   └── nanollm/
-│       ├── __init__.py                   # Public API exports
-│       ├── attention_kv.py               # RoPE and Causal Self-Attention with KV-cache
-│       ├── factuality_eval.py            # Sentence segmentation, exact citation verification & DeBERTa NLI
-│       ├── model.py                      # RMSNorm, SwiGLU MLP, TransformerBlock & NanoDecoderLM
-│       ├── qlora_finetune.py             # PEFT QLoRA 4-bit NF4 training loop and QLoRAAdapter
-│       └── tensor_rag_client.py          # Asynchronous stream client for POST /v1/query/stream
+│   ├── benchmark_kv_cache.py             # KV-cache latency, footprint & Roofline GFLOP/s benchmark
+│   ├── eval_lora_before_after.py         # CPU LoRA training & 5-prompt before/after diagnostic
+│   ├── evaluate_factuality.py            # Factuality benchmark harness (live | mock)
+│   ├── generate.py                       # CLI text generation for trained NanoDecoderLM
+│   ├── generate_external_test_set.py     # External 25-query held-out generator
+│   ├── generate_factuality_test_set.py   # 50-query synthetic regression generator
+│   ├── generate_live_test_set.py         # 25-query live TensorRAG suite generator
+│   ├── run_ablation.py                   # 5-variant TinyStories ablation runner
+│   ├── run_live_eval.sh                  # Launches TensorRAG-Engine alongside live SSE audit
+│   └── train_nano.py                     # NanoDecoderLM ByteLevel BPE training on TinyStories/WikiText-2
+├── src/nanollm/
+│   ├── __init__.py
+│   ├── attention_kv.py                   # RoPE, Sinusoidal PE & CausalSelfAttentionWithKVCache
+│   ├── factuality_eval.py                # Exact citation checks, DeBERTa-v3 NLI & abstention
+│   ├── model.py                          # RMSNorm, LayerNorm, SwiGLU, GELU & NanoDecoderLM
+│   ├── qlora_finetune.py                 # LoRA / 4-bit NF4 QLoRA training & QLoRAAdapter
+│   └── tensor_rag_client.py              # Async HTTPX SSE client (live & mock)
 ├── tests/
-│   ├── test_factuality_eval.py           # Unit tests for citation matching and abstention
-│   ├── test_kv_cache_equivalence.py      # Numerical parity (< 1e-5) & causal masking tests
-│   ├── test_nli_discrimination.py        # NLI contrastive discrimination on 10 controlled pairs
-│   └── test_qlora_dry_run.py             # Fast CPU PEFT LoRA training and JSON output validation
-├── pyproject.toml                        # Packaging, build system and dependency specification
-└── README.md
+│   ├── test_ablation_variants.py         # Causal mask, KV-cache parity & sampling across variants
+│   ├── test_factuality_eval.py           # Exact citation matching, SSE parsing, abstention & external suite
+│   ├── test_kv_cache_equivalence.py      # Logit parity (< 1e-5), causal leakage & slow overfit test
+│   ├── test_nli_discrimination.py        # 10 contrastive faithful vs. contradictory NLI pairs
+│   └── test_qlora_dry_run.py             # Prompt -100 masking, loss decrease & JSON contract
+├── .env.example
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── Dockerfile
+├── Makefile
+└── pyproject.toml
 ```
 
 ---
@@ -170,73 +200,41 @@ nanollm-eval-lab/
 ### 1. Installation
 
 ```bash
-# Clone the repository
 git clone https://github.com/MarOuan20004/nanollm-eval-lab.git
 cd nanollm-eval-lab
 
-# Create and activate virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
 
-# Install dependencies with development and testing extras
+# CPU installation (testing, TinyStories LM, NLI eval, Pythia-70M LoRA)
 pip install -e ".[dev]"
+
+# Optional CUDA installation (adds bitsandbytes for 4-bit NF4 QLoRA)
+pip install -e ".[dev,gpu]"
 ```
 
-### 2. Running Unit & Integration Tests
+### 2. Tests, Linting & Type Checking
 
 ```bash
-# Run complete test suite (9 test cases, including strict parity < 1e-5 and NLI discrimination)
-pytest -v
+make lint      # ruff check, ruff format --check, mypy src/
+make test      # pytest -m "not slow and not gpu" with coverage
+make test-all  # all tests including @pytest.mark.slow
 ```
 
-### 3. Reproducing the KV-Cache Benchmark
+### 3. Reproducing Benchmarks & Training
 
 ```bash
-# Run latency and FLOPs sweep across sequence lengths L in {64, 128, 256, 512, 1024}
-python3 scripts/benchmark_kv_cache.py
-
-# Inspect generated markdown report
-cat benchmarks/results/kv_cache_bench_latest.md
+make bench-kv       # Regenerate KV-cache latency & Roofline report
+make train          # Train NanoDecoderLM on TinyStories (600 steps)
+make generate       # Sample text from trained checkpoint
+make ablation       # Run 5-variant architectural ablation (250 steps each)
+make eval-mock      # Run 50-query synthetic regression + CPU LoRA
+make eval-external  # Run 25-query external held-out + CPU LoRA
+make eval-live      # Launch ../tensor-rag-engine & run live SSE audit
 ```
-
-### 4. Running the Factuality Evaluation Harness
-
-```bash
-# Run 50-query factuality evaluation with mock client fixtures (< 2 min on CPU)
-python3 scripts/evaluate_factuality.py --client-mode mock
-
-# Inspect factuality comparison report
-cat benchmarks/results/factuality_eval_latest.md
-```
-
-### 5. Running Code Quality Linters
-
-```bash
-# Format and lint code with Ruff
-ruff check .
-ruff format --check .
-
-# Static type checking with Mypy
-mypy src/
-```
-
----
-
-## Architecture Decision Records (ADRs)
-
-Detailed rationale, trade-offs, and consequences are fully documented in [`docs/decisions.md`](docs/decisions.md):
-- **ADR-001:** Rotary Positional Embeddings (RoPE) vs. Absolute Sinusoidal Embeddings
-- **ADR-002:** Pre-Norm Root Mean Square Layer Normalization (RMSNorm) vs. LayerNorm
-- **ADR-003:** Gated SwiGLU Feed-Forward Networks vs. Standard GELU MLP
-- **ADR-004:** Modular Key-Value Cache Interface for Linear Autoregressive Complexity
-- **ADR-005:** Model Selection for Grounded Cited Answering (Qwen2.5-1.5B)
-- **ADR-006:** 4-bit NormalFloat (NF4) QLoRA Parameter-Efficient Fine-Tuning
-- **ADR-007:** Exact ID & Textual Span Matching for Citation Verification
-- **ADR-008:** Sentence-Level CPU NLI Groundedness using DeBERTa-v3-small
-- **ADR-009:** Deterministic 50-Query Stratified Benchmark Oracle
 
 ---
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+MIT License — see [LICENSE](LICENSE).

@@ -20,8 +20,17 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Artifacts
+# Notebooks & local environment
+.ipynb_checkpoints/
+.env
+*.log
+
+# Model weights, checkpoints & downloaded corpora
 artifacts/
+checkpoints/
+*.pt
+*.bin
+*.safetensors
 
 # macOS / Linux OS files
 .DS_Store
