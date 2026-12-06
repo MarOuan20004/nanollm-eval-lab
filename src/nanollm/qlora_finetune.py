@@ -496,7 +496,13 @@ def _load_tokenizer_and_base_model(
         device_map="auto",
         trust_remote_code=False,
     )
-    model = prepare_model_for_kbit_training(model)
+    if hasattr(model, "config"):
+        model.config.use_cache = False
+    model = prepare_model_for_kbit_training(
+        model,
+        use_gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
+    )
     return tokenizer, model, cfg.model_id, "nf4_4bit_cuda"
 
 
@@ -541,6 +547,18 @@ def _infer_lora_target_modules(model: Any) -> list[str]:
     return sorted(linear_names)[:2]
 
 
+def _resolve_input_device(model: Any) -> torch.device:
+    """Resolve input device from embedding weights when available (safe under device_map)."""
+    if hasattr(model, "get_input_embeddings"):
+        try:
+            emb = model.get_input_embeddings()
+            if emb is not None and hasattr(emb, "weight") and emb.weight is not None:
+                return torch.device(emb.weight.device)
+        except Exception:  # noqa: BLE001, S110
+            pass
+    return torch.device(next(model.parameters()).device)
+
+
 def run_qlora_training(cfg: QLoRATrainingConfig) -> dict[str, Any]:
     """Execute PEFT LoRA / QLoRA training loop with prompt masking and gradient accumulation."""
     torch.manual_seed(cfg.seed)
@@ -559,17 +577,27 @@ def run_qlora_training(cfg: QLoRATrainingConfig) -> dict[str, Any]:
         target_modules=target_modules,
     )
     peft_model = get_peft_model(base_model, lora_cfg)
+    if hasattr(peft_model, "config"):
+        peft_model.config.use_cache = False
+    if (
+        quant_mode == "nf4_4bit_cuda" or getattr(peft_model, "is_gradient_checkpointing", False)
+    ) and hasattr(peft_model, "enable_input_require_grads"):
+        peft_model.enable_input_require_grads()
+
     trainable_params, total_params = peft_model.get_nb_trainable_parameters()
 
     dataset = build_grounded_citation_dataset(num_examples=24)
     num_steps = 12 if cfg.dry_run else cfg.num_steps
     accum_steps = max(1, cfg.grad_accum_steps)
 
-    device = next(peft_model.parameters()).device
-    optimizer = torch.optim.AdamW(
-        [p for p in peft_model.parameters() if p.requires_grad],
-        lr=cfg.learning_rate,
-    )
+    device = _resolve_input_device(peft_model)
+    trainable_param_list = [p for p in peft_model.parameters() if p.requires_grad]
+    if not trainable_param_list:
+        raise RuntimeError(
+            "No trainable LoRA parameters found on peft_model "
+            f"(target_modules={target_modules}, quant_mode={quant_mode})."
+        )
+    optimizer = torch.optim.AdamW(trainable_param_list, lr=cfg.learning_rate)
 
     peft_model.train()
     optimizer.zero_grad()
@@ -589,15 +617,30 @@ def run_qlora_training(cfg: QLoRATrainingConfig) -> dict[str, Any]:
         attention_mask = attention_mask.to(device)
         labels = labels.to(device)
 
-        outputs = peft_model(input_ids=input_ids, attention_mask=attention_mask, labels=labels)
-        raw_loss = outputs.loss
-        scaled_loss = raw_loss / float(accum_steps)
-        scaled_loss.backward()
+        with torch.enable_grad():
+            outputs = peft_model(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                labels=labels,
+            )
+            raw_loss = outputs.loss
+            if raw_loss is None or not raw_loss.requires_grad:
+                unmasked_tokens = int((labels != -100).sum().item())
+                raise RuntimeError(
+                    "QLoRA training loss is detached from autograd graph before backward(): "
+                    f"step={step_idx}, grad_enabled={torch.is_grad_enabled()}, "
+                    f"training={peft_model.training}, "
+                    f"use_cache={getattr(peft_model.config, 'use_cache', None)}, "
+                    f"trainable_params={trainable_params}, "
+                    f"unmasked_label_tokens={unmasked_tokens}, "
+                    f"loss_requires_grad={getattr(raw_loss, 'requires_grad', None)}, "
+                    f"loss_grad_fn={getattr(raw_loss, 'grad_fn', None)}."
+                )
+            scaled_loss = raw_loss / float(accum_steps)
+            scaled_loss.backward()
 
         if step_idx % accum_steps == 0 or step_idx == num_steps:
-            torch.nn.utils.clip_grad_norm_(
-                [p for p in peft_model.parameters() if p.requires_grad], 1.0
-            )
+            torch.nn.utils.clip_grad_norm_(trainable_param_list, 1.0)
             optimizer.step()
             optimizer.zero_grad()
 
@@ -703,12 +746,14 @@ class QLoRAAdapter:
                 base_model = AutoModelForCausalLM.from_pretrained(load_src, dtype=torch.float32)
 
         peft_model = PeftModel.from_pretrained(base_model, str(adapter_path))
+        if hasattr(peft_model, "config"):
+            peft_model.config.use_cache = True
         return cls(model=peft_model, tokenizer=tokenizer)
 
     @torch.inference_mode()
     def generate(self, prompt: str, max_new_tokens: int = 96) -> GroundedGenerationOutput:
         """Generate response and parse to standardized {answer, citations, abstained} schema."""
-        device = next(self.model.parameters()).device
+        device = _resolve_input_device(self.model)
         inputs = self.tokenizer(prompt, return_tensors="pt").to(device)
         model_any: Any = self.model
         output_ids = model_any.generate(
