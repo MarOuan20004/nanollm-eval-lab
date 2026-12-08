@@ -79,12 +79,13 @@ All five variants were trained on identical TinyStories splits (`1,041,028` trai
 ---
 
 ## ADR-006: LoRA / 4-bit NF4 QLoRA & Empirical Capacity Limits
-- **Date:** 2026-11-15 (Revised 2026-12-07)
+- **Date:** 2026-11-15 (Revised 2026-12-07, Updated 2026-12-10)
 - **Context:** Initial `v0.1.0` benchmarks evaluated an unconverged 3-step dry-run adapter without prompt loss masking or actual gradient accumulation, causing severe factuality regression without explanation.
-- **Decision:** Fixed prompt-token `-100` loss masking (`build_supervised_batch`), implemented multi-step gradient accumulation, expanded `build_grounded_citation_dataset()` to 24 distinct examples, and ran an 80-step CPU LoRA experiment on `EleutherAI/pythia-70m` (`r=16`, `alpha=32`, `294,912` / `70,721,536` = `0.417%` trainable params, loss `4.1169 -> 0.7333` in `21.85 s`).
+- **Decision:** Fixed prompt-token `-100` loss masking (`build_supervised_batch`), implemented multi-step gradient accumulation, expanded `build_grounded_citation_dataset()` to 24 distinct examples, and ran both an 80-step CPU LoRA experiment (`EleutherAI/pythia-70m`, FP32, loss `4.1169 -> 0.7333`) and an 80-step Colab T4 4-bit NF4 QLoRA experiment (`Qwen/Qwen2.5-1.5B`, `nf4_4bit_cuda`, `1.182%` trainable params, loss `1.93095 -> 0.06326`, `213.26 s`).
 - **Consequences (Candid Trade-off):**
   - Training loss converges cleanly and `Pythia-70M` learns valid JSON schema output compared to degenerate unformatted base output (`benchmarks/results/lora_before_after_latest.md`).
-  - However, evaluated against extractive/mock RAG baselines (`factuality_eval_latest.json` and `factuality_external_latest.json`), the 70M CPU LoRA still degrades Citation F1 (`0.4467` vs `0.7533` on 50-query; `0.6400` vs `1.0000` on external 25-query) and Abstention Accuracy (`0.6600` / `0.4800`), occasionally emitting inconsistent `"abstained"` boolean flags or copying distractor clauses. At 70M parameters, SFT teaches output formatting rather than reliable abstention calibration; scaling to CUDA `Qwen2.5-1.5B`, grammar-constrained decoding, and DPO preference pairs are documented as concrete next steps.
+  - On the 25-query external suite (`factuality_colab_external_latest.json`), scaling `70M CPU LoRA -> 1.5B GPU QLoRA` raises **Grounded Citation Rate** from `0.6800` to `0.9600` (`+0.2800`), **Citation F1** from `0.6400` to `0.7200` (`+0.0800`), and **Abstention Accuracy** from `0.4800` to `0.6400` (`+0.1600`, achieving `1.0000` on `unanswerable_empty_context`).
+  - However, QLoRA `Qwen2.5-1.5B` still scores only `0.1429` (`1/7`) abstention accuracy on `tricky_plausible_distractor`, confirming that `24` SFT examples induce format memorization rather than adversarial premise checking. In addition, the Colab T4 evaluation ran under `lexical_fallback` (`nli_neural_active: false`) due to Colab's `protobuf` conflict (`pyproject.toml` now pins `protobuf>=4.25.0,<7.0.0`). Expanding distractor SFT data, decode-time schema/abstention guards, and DPO preference pairs are targeted next.
 
 ---
 

@@ -107,9 +107,9 @@ Controlled parameter-matched comparison (`seed=42`, `d_model=192`, `n_heads=6`, 
 
 ---
 
-### 4. Factuality Evaluation (Live TensorRAG, Mock Regression & External Held-Out)
+### 4. Factuality Evaluation (Live TensorRAG, Mock Regression, External Held-Out & Colab T4 QLoRA)
 
-All three evaluations ran with neural CPU NLI active (`MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c`, `nli_neural_active: true`).
+All three local CPU suites ran with neural DeBERTa NLI active (`MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c`, `nli_neural_active: true`). The Colab T4 GPU QLoRA evaluation below ran with `nli_neural_active: false` (`lexical_fallback`) due to Colab's preinstalled `protobuf` breaking SentencePiece tokenization (now mitigated in `pyproject.toml` via `protobuf>=4.25.0,<7.0.0`).
 
 #### A. Live TensorRAG-Engine SSE Audit (25 Queries)
 Executed live via `bash scripts/run_live_eval.sh` against `POST /v1/query/stream` (`TensorRAG-Engine` in `deterministic_extractive` mode backed by ephemeral in-memory Qdrant + `corpus.jsonl`, `15` corpus queries + `10` out-of-domain abstention queries, [`benchmarks/results/factuality_live_latest.json`](benchmarks/results/factuality_live_latest.json)):
@@ -132,15 +132,35 @@ Note: Both suites below run `TensorRAGClient` in `mode="mock"` (deterministic ba
 | **25-Query External (`mock`)** | Oracle Mock Baseline | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 / 1.0000 | 0 | 1.0000 |
 | [`factuality_external_latest.json`](benchmarks/results/factuality_external_latest.json) | CPU LoRA (Pythia-70M) | 0.6400 | 0.6400 | 0.6400 | 0.6800 | 0.7200 / 0.4615 | 7 | 0.4800 |
 
-#### C. Candid Analysis of CPU LoRA Results & Before/After Examples
-In [`benchmarks/results/lora_before_after_latest.md`](benchmarks/results/lora_before_after_latest.md), `EleutherAI/pythia-70m` improves dramatically over its unadapted zero-shot baseline (which produces repetitive non-JSON loops):
+#### C. QLoRA `Qwen/Qwen2.5-1.5B` (4-bit NF4, Colab T4 GPU) vs. LoRA `Pythia-70M` (FP32, CPU)
+
+Executed on a **Google Colab T4 GPU** via [`notebooks/qlora_finetune.ipynb`](notebooks/qlora_finetune.ipynb) (`Qwen/Qwen2.5-1.5B`, `nf4_4bit_cuda`, `r=16`, `alpha=32`, `1.182%` trainable parameters, `80` steps, loss `1.93095 -> 0.06326`) and evaluated on the **25-query external held-out suite** (`213.26 s`, [`benchmarks/results/factuality_colab_external_latest.json`](benchmarks/results/factuality_colab_external_latest.json)):
+
+| Suite / Host | Variant | Citation P / R / F1 | Grounded Cit Rate | NLI Groundedness (Global / Answered) | Contradicted | Abstention Acc |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **25-Query External (`mock`, CPU NLI)** | LoRA Pythia-70M (CPU FP32) | 0.6400 | 0.6800 | 0.7200 / 0.4615 | 7 | 0.4800 |
+| **25-Query External (`mock`, Colab T4)** | Oracle Mock Baseline | 1.0000 | 1.0000 | 0.9200\* / 0.8000\* | 2\* | 1.0000 |
+| [`factuality_colab_external_latest.json`](benchmarks/results/factuality_colab_external_latest.json) | **QLoRA Qwen2.5-1.5B (GPU NF4)** | **0.7200** | **0.9600** | 1.0000\* / 1.0000\* | 0\* | **0.6400** |
+
+**Per-category breakdown for QLoRA `Qwen/Qwen2.5-1.5B` (Colab T4, 25 external queries):**
+- `answerable` (10 queries): Citation F1 **`0.8000`**, Abstention Accuracy **`0.7000`**
+- `unanswerable_empty_context` (8 queries): Citation F1 **`1.0000`**, Abstention Accuracy **`1.0000`** (`8/8` clean refusals)
+- `tricky_plausible_distractor` (7 queries): Citation F1 **`0.2857`**, Abstention Accuracy **`0.1429`** (`1/7` refused; `6/7` fooled by distractors)
+
+*\*Measurement caveat:* During the Colab run, DeBERTa SentencePiece failed on Colab's preinstalled `protobuf` library, so `nli_eval` fell back to `lexical_fallback` (`nli_neural_active: false`, which caused 2 lexical false-positive contradictions on baseline queries `EXT-03` and `EXT-10` and `1.0000*` on QLoRA). NLI Groundedness numbers marked `*` are therefore **not** comparable to neural DeBERTa scores. `pyproject.toml` now pins `protobuf>=4.25.0,<7.0.0`, `evaluate_factuality.py` supports automatic CUDA `load_in_4bit` detection (`--load-in-4bit`), `QLoRAAdapter.load()` resolves both parent and `/adapter` paths, and `TensorRAGClient.query_stream_sync()` is safe inside active Jupyter/Colab event loops.
+
+#### D. Candid Analysis of LoRA / QLoRA Results & Before/After Examples
+In [`benchmarks/results/lora_before_after_latest.md`](benchmarks/results/lora_before_after_latest.md), `EleutherAI/pythia-70m` improves substantially over its unadapted zero-shot baseline (which produces repetitive non-JSON loops):
 - **BA-01 (Before):** `"A: You can use the HTTP/2 multiplexing to get the stream from the server. You can use the HTTP/2..."`
 - **BA-01 (After 80 LoRA steps):** `{"answer": "HTTP/2 multiplexes concurrent streams over a single TCP connection using binary framing [Doc 1].", "citations": ["[Doc 1]"], "abstained": false}`
 
-Yet **CPU LoRA still trails the extractive/mock RAG baselines** (`-0.3066` F1 on the 50-query suite, `-0.3600` F1 and `0.4800` abstention accuracy on the external 25-query suite) for concrete, reproducible reasons:
-1. **70M capacity limit:** `EleutherAI/pythia-70m` is small enough to learn the `{answer, citations, abstained}` JSON schema in 22 seconds on CPU, but frequently mismatches the `"abstained"` boolean against its own text (e.g., BA-04 emitted `"ABSTAIN_INSUFFICIENT_CONTEXT: ... [Doc 1]"` with `"abstained": false`) or echoes distractor premises.
-2. **Small SFT corpus (24 examples):** Pure SFT teaches template tokens (`[Doc 1]`, `ABSTAIN_INSUFFICIENT_CONTEXT`) more strongly than calibrated out-of-context refusal.
-3. **4-bit NF4 `Qwen/Qwen2.5-1.5B` requires CUDA:** True QLoRA (`bitsandbytes`) is packaged in `.[gpu]` (`notebooks/qlora_finetune.ipynb`) and was not run on this CPU-only host. Next steps to close the gap: run the CUDA `Qwen2.5-1.5B` notebook, enforce JSON schema via constrained decoding instead of SFT capacity, and train with DPO preference pairs on abstention vs. hallucination.
+Scaling from `70M` CPU LoRA to **`1.5B` 4-bit NF4 QLoRA on Colab T4** yields real, measurable gains on the external held-out suite:
+- **Grounded Citation Rate** jumps `+0.2800` (`0.6800 -> 0.9600`), **Citation F1** rises `+0.0800` (`0.6400 -> 0.7200`), and **Abstention Accuracy** improves `+0.1600` (`0.4800 -> 0.6400`), with **`8/8` (`1.0000`)** on `unanswerable_empty_context`.
+
+Yet **both adapters still trail the Oracle / extractive baselines**, exposing the true bottleneck clearly:
+1. **Distractor vulnerability (`0.1429` abstention accuracy):** Even at `1.5B`, `Qwen/Qwen2.5-1.5B` solves empty-context refusal (`8/8`) and mostly answers standard questions (`0.8000` F1), but fails `6/7` `tricky_plausible_distractor` queries whose premises subtly contradict the retrieved passage.
+2. **Small SFT corpus (24 examples -> loss `1.93095 -> 0.06326`):** `80` steps over `24` distinct examples drives near-memorization of the JSON citation pattern (`[Doc 1]`) without generalizing contradiction detection under adversarial distractors.
+3. **Capacity limits at 70M FP32:** On CPU, `Pythia-70M` additionally emits inconsistent `"abstained"` booleans against its own text (e.g., BA-04 emitted `"ABSTAIN_INSUFFICIENT_CONTEXT: ... [Doc 1]"` with `"abstained": false`). Concrete next steps: expand distractor/abstention SFT training data, enforce JSON/abstention post-validation at decode time, add DPO preference pairs, and re-run Colab evaluation with `nli_neural_active: true`.
 
 ---
 

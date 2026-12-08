@@ -682,6 +682,15 @@ def run_qlora_training(cfg: QLoRATrainingConfig) -> dict[str, Any]:
     return summary
 
 
+def _resolve_adapter_dir(adapter_dir: Path | str) -> Path:
+    """Resolve PEFT adapter directory whether given the parent output dir or .../adapter."""
+    path = Path(adapter_dir)
+    nested_adapter = path / "adapter"
+    if nested_adapter.is_dir() and not (path / "adapter_config.json").is_file():
+        return nested_adapter
+    return path
+
+
 class QLoRAAdapter:
     """Standardized inference adapter for the factuality evaluation suite."""
 
@@ -702,7 +711,7 @@ class QLoRAAdapter:
         load_in_4bit: bool = True,
     ) -> QLoRAAdapter:
         """Load a saved LoRA adapter along with its base model."""
-        adapter_path = Path(adapter_dir)
+        adapter_path = _resolve_adapter_dir(adapter_dir)
         parent_log = adapter_path.parent / "training_log.json"
         if base_model_id is None and parent_log.is_file():
             meta = json.loads(parent_log.read_text(encoding="utf-8"))

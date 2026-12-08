@@ -68,6 +68,10 @@ def test_qlora_dry_run_and_adapter_json_output(tmp_path: Path) -> None:
     assert isinstance(gen_out.citations, list)
     assert isinstance(gen_out.abstained, bool)
 
+    # Also verify parent directory auto-resolves to .../adapter
+    adapter_from_parent = QLoRAAdapter.load(out_dir, load_in_4bit=False)
+    assert adapter_from_parent.model is not None
+
 
 def test_qwen2_kbit_gradient_checkpointing_non_reentrant_backward() -> None:
     """Verify non-reentrant checkpointing keeps grad_fn intact even without embed forward hooks."""

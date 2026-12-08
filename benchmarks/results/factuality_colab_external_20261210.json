@@ -1,0 +1,121 @@
+{
+  "timestamp_utc": "2026-12-10T13:59:42.159289+00:00",
+  "date_ymd": "20261210",
+  "test_set": "benchmarks/factuality_external_25.json",
+  "num_queries": 25,
+  "client_mode": "mock",
+  "nli_model_id": "MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c",
+  "nli_neural_active": false,
+  "elapsed_seconds": 213.26,
+  "base_summary": {
+    "num_queries": 25,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "citation_f1": 1.0,
+    "groundedness_score_all": 0.92,
+    "groundedness_score_answered": 0.8,
+    "total_entailed_sentences": 8,
+    "total_contradicted_sentences": 2,
+    "abstention_accuracy": 1.0,
+    "by_category": {
+      "answerable": {
+        "count": 10.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "groundedness_score": 0.8,
+        "abstention_accuracy": 1.0
+      },
+      "unanswerable_empty_context": {
+        "count": 8.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "groundedness_score": 1.0,
+        "abstention_accuracy": 1.0
+      },
+      "tricky_plausible_distractor": {
+        "count": 7.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "groundedness_score": 1.0,
+        "abstention_accuracy": 1.0
+      }
+    },
+    "grounded_citation_rate": 1.0
+  },
+  "detected_failure_cases": [
+    {
+      "query_id": "EXT-03",
+      "category": "answerable",
+      "question": "In Transformer self-attention, why is the dot product QK^T divided by sqrt(d_k)?",
+      "base_answer": "Dividing QK^T by sqrt(d_k) keeps the dot-product variance near 1 so softmax does not saturate into tiny-gradient regions when d_k is large [Doc 1].",
+      "invalid_citations": [],
+      "contradicted_sentences": 1,
+      "abstention_correct": true
+    },
+    {
+      "query_id": "EXT-10",
+      "category": "answerable",
+      "question": "How does a Bloom filter guarantee zero false negatives on membership queries?",
+      "base_answer": "A Bloom filter only sets bits to 1 upon insertion and never clears them, so if any hashed bit position is 0, the element was definitely never inserted [Doc 1].",
+      "invalid_citations": [],
+      "contradicted_sentences": 1,
+      "abstention_correct": true
+    }
+  ],
+  "adapter_metadata": {
+    "adapter_base_model": "Qwen/Qwen2.5-1.5B",
+    "adapter_quantization": "nf4_4bit_cuda",
+    "adapter_num_steps": 80,
+    "adapter_initial_loss": 1.93095,
+    "adapter_final_loss": 0.06326,
+    "adapter_trainable_pct": 1.182
+  },
+  "qlora_summary": {
+    "num_queries": 25,
+    "citation_precision": 0.72,
+    "citation_recall": 0.72,
+    "citation_f1": 0.72,
+    "groundedness_score_all": 1.0,
+    "groundedness_score_answered": 1.0,
+    "total_entailed_sentences": 13,
+    "total_contradicted_sentences": 0,
+    "abstention_accuracy": 0.64,
+    "by_category": {
+      "answerable": {
+        "count": 10.0,
+        "citation_precision": 0.8,
+        "citation_recall": 0.8,
+        "citation_f1": 0.8,
+        "groundedness_score": 1.0,
+        "abstention_accuracy": 0.7
+      },
+      "unanswerable_empty_context": {
+        "count": 8.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "groundedness_score": 1.0,
+        "abstention_accuracy": 1.0
+      },
+      "tricky_plausible_distractor": {
+        "count": 7.0,
+        "citation_precision": 0.2857,
+        "citation_recall": 0.2857,
+        "citation_f1": 0.2857,
+        "groundedness_score": 1.0,
+        "abstention_accuracy": 0.1429
+      }
+    },
+    "grounded_citation_rate": 0.96
+  },
+  "deltas_qlora_minus_base": {
+    "citation_precision_delta": -0.28,
+    "citation_recall_delta": -0.28,
+    "citation_f1_delta": -0.28,
+    "groundedness_all_delta": 0.08,
+    "abstention_accuracy_delta": -0.36
+  }
+}

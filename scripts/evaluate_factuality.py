@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
+import torch
 
 from nanollm.factuality_eval import (
     CitationMetrics,
@@ -33,6 +34,7 @@ from nanollm.factuality_eval import (
 from nanollm.qlora_finetune import (
     QLoRAAdapter,
     QLoRATrainingConfig,
+    _resolve_adapter_dir,
     run_qlora_training,
 )
 from nanollm.tensor_rag_client import (
@@ -142,6 +144,7 @@ def run_factuality_benchmark(
     results_dir: Path = Path("benchmarks/results"),
     skip_lora: bool = False,
     output_prefix: str = "factuality_eval",
+    load_in_4bit: bool | None = None,
 ) -> dict[str, Any]:
     """Execute factuality evaluation across all queries in the requested test set."""
     t_start = time.perf_counter()
@@ -161,22 +164,28 @@ def run_factuality_benchmark(
     adapter_meta: dict[str, Any] | None = None
     qlora_adapter: QLoRAAdapter | None = None
     if not skip_lora:
-        if not adapter_dir.is_dir():
-            logger.info("Adapter not found in '%s'. Training CPU LoRA adapter...", adapter_dir)
+        resolved_adapter_dir = _resolve_adapter_dir(adapter_dir)
+        effective_4bit = torch.cuda.is_available() if load_in_4bit is None else load_in_4bit
+        if not resolved_adapter_dir.is_dir():
+            logger.info(
+                "Adapter not found in '%s'. Training CPU LoRA adapter...", resolved_adapter_dir
+            )
             run_qlora_training(
                 QLoRATrainingConfig(
                     model_id="EleutherAI/pythia-70m",
-                    output_dir=adapter_dir.parent,
+                    output_dir=resolved_adapter_dir.parent,
                     num_steps=60,
                     learning_rate=5e-4,
                     grad_accum_steps=2,
                     dry_run=False,
                 )
             )
-        log_path = adapter_dir.parent / "training_log.json"
+        log_path = resolved_adapter_dir.parent / "training_log.json"
         if log_path.is_file():
             adapter_meta = json.loads(log_path.read_text(encoding="utf-8"))
-        qlora_adapter = QLoRAAdapter.load(adapter_dir=adapter_dir, load_in_4bit=False)
+        qlora_adapter = QLoRAAdapter.load(
+            adapter_dir=resolved_adapter_dir, load_in_4bit=effective_4bit
+        )
 
     base_reports: list[SingleExampleFactualityReport] = []
     base_grounded_rates: list[float] = []
@@ -422,6 +431,12 @@ def main() -> None:
     )
     parser.add_argument("--results-dir", type=Path, default=Path("benchmarks/results"))
     parser.add_argument("--skip-lora", action="store_true")
+    parser.add_argument(
+        "--load-in-4bit",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Force or disable 4-bit NF4 adapter loading (default: auto-detect CUDA).",
+    )
     parser.add_argument("--output-prefix", type=str, default="factuality_eval")
     args = parser.parse_args()
 
@@ -433,6 +448,7 @@ def main() -> None:
         results_dir=args.results_dir,
         skip_lora=args.skip_lora,
         output_prefix=args.output_prefix,
+        load_in_4bit=args.load_in_4bit,
     )
 
 

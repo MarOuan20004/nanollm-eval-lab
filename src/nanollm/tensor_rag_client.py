@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import json
 from pathlib import Path
 from typing import Any, Literal
@@ -191,12 +192,24 @@ class TensorRAGClient:
         candidates_k: int = 30,
         top_k: int = 3,
     ) -> TensorRAGStreamResult:
-        """Synchronous helper for evaluation harnesses."""
-        return asyncio.run(
-            self.query_stream(
+        """Synchronous helper for evaluation harnesses (safe inside running event loops)."""
+        if self.mode == "mock":
+            if query in self.mock_fixtures:
+                return self.mock_fixtures[query]
+            raise KeyError(f"No mock fixture found for query: '{query}'")
+
+        async def _run_live() -> TensorRAGStreamResult:
+            return await self.query_stream(
                 query=query,
                 retrieval_mode=retrieval_mode,
                 candidates_k=candidates_k,
                 top_k=top_k,
             )
-        )
+
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.run(_run_live())
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(lambda: asyncio.run(_run_live())).result()

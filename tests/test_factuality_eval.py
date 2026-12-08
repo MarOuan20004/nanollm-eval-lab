@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 
@@ -126,3 +127,17 @@ def test_external_held_out_test_set_stratification() -> None:
         assert "tensorrag" not in q_low
         assert "nanollm" not in q_low
         assert "supply chain" not in q_low
+
+
+def test_query_stream_sync_inside_running_event_loop(tmp_path: Path) -> None:
+    """Verify query_stream_sync works inside an active event loop (Jupyter/Colab)."""
+    test_set_file = tmp_path / "test_50.json"
+    test_set_file.write_text(json.dumps(build_50_factuality_queries()), encoding="utf-8")
+    client = TensorRAGClient.from_test_set_file(test_set_file, mode="mock")
+    first_q = next(iter(client.mock_fixtures.keys()))
+
+    async def _inside_loop() -> str:
+        res = client.query_stream_sync(first_q)
+        return res.query
+
+    assert asyncio.run(_inside_loop()) == first_q
