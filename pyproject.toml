@@ -63,5 +63,6 @@ indent-style = "space"
 
 [tool.mypy]
 python_version = "3.11"
-strict = false
+strict = true
+disallow_untyped_calls = false  # Hugging Face transformers/peft ship untyped constructors
 ignore_missing_imports = true

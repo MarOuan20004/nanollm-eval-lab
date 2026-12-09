@@ -205,6 +205,7 @@ nanollm-eval-lab/
 │   ├── test_kv_cache_equivalence.py      # Logit parity (< 1e-5), causal leakage & slow overfit test
 │   ├── test_nli_discrimination.py        # 10 contrastive faithful vs. contradictory NLI pairs
 │   └── test_qlora_dry_run.py             # Prompt -100 masking, loss decrease & JSON contract
+├── .dockerignore
 ├── .env.example
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
