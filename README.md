@@ -73,18 +73,38 @@ Trained from scratch on 4,000 TinyStories validation stories (`1,041,028` train 
 | 500 | 2.9732 | 2.9350 | 18.82 |
 | 600 | 3.0211 | 2.8723 | 17.68 |
 
-**Verbatim Sample Generations** (`use_kv_cache=True`, `temperature=0.8`, `top_k=30`):
+[![NanoDecoderLM Loss and Perplexity Curve](assets/nano_training_curve.svg)](benchmarks/results/nano_training_latest.md)
 
-> **Prompt:** `Once upon a time, a little`  
-> Once upon a time, a little girl named Lily. She was a big, but Sarah loved to play with her room and Lily were playing with her toys in the park when she saw a big tree. Her mom heard arms and wanted to eat it. But she
+#### Interactive Playground & Verbatim CLI Generation Demo
 
-> **Prompt:** `Tom and his mom went to`  
-> Tom and his mom went to the park. But the little girl was a bigger and he decided to go home.  
-> The davy man asked Lily what was done, but the duck was so happy. She ran to the park and started
+Launch the interactive Anthropic-inspired web playground (`http://localhost:8050`) with live KV-Cache vs. No-Cache racing, BPE token inspection, and interactive training charts:
 
-Reproduce generation on a trained checkpoint:
 ```bash
-python3 scripts/generate.py --prompt "Once upon a time, a little" --max-new-tokens 80 --temperature 0.8 --top-k 30
+make demo
+```
+
+![NanoDecoderLM Interactive Playground](assets/nano_playground_demo.png)
+
+**Exact CLI reproduction (`make generate`)** on the saved checkpoint (`artifacts/nano_tinystories/checkpoint.pt` — `7.6 MB`, gitignored to keep the repo lightweight; regenerates in ~3 min via `make train`):
+
+![NanoDecoderLM CLI Generation Demo](assets/nano_generate_demo.svg)
+
+```text
+$ make generate
+.venv/bin/python3 scripts/generate.py --prompt "Once upon a time, a little" --max-new-tokens 80
+Prompt   : Once upon a time, a little
+Generated: Once upon a time, a little rabbit came to a big tree. She was very excited. Her mom was very excited and decided to play with her mom.
+
+Lily was scared and said, "The little girl was a big tree so marry. This is sad that it was too fast. Itâ€™s have to be a great jog. In the fillow press, but
+Stats    : 80 new tokens in 450.4 ms (177.6 tok/s, kv_cache=True)
+
+$ make generate PROMPT="One day, Lily found a"
+.venv/bin/python3 scripts/generate.py --prompt "One day, Lily found a" --max-new-tokens 80
+Prompt   : One day, Lily found a
+Generated: One day, Lily found a big house with a big, but the light was very tight. She was very excited that she was like a little tree with her friends. She couldn't play with her own toy.
+
+The little girl was a very happy boy for him. She saw a big, little bird, in a big silly, and the little girl said, "Hi, mom. But I
+Stats    : 80 new tokens in 210.0 ms (381.0 tok/s, kv_cache=True)
 ```
 
 ---
@@ -171,11 +191,17 @@ nanollm-eval-lab/
 ├── .github/workflows/
 │   ├── ci.yml                            # Fast CPU CI (ruff check/format, mypy, pytest -m "not slow and not gpu")
 │   └── weekly_bench.yml                  # Weekly scheduled slow tests & KV-cache benchmark
+├── assets/
+│   ├── nano_generate_demo.svg            # Verbatim CLI generation terminal capture
+│   ├── nano_playground_demo.png          # Live interactive playground screenshot (make demo)
+│   └── nano_training_curve.svg           # TinyStories training loss & perplexity chart
 ├── benchmarks/
 │   ├── factuality_test_set_50.json       # 50 synthetic project-domain regression queries
 │   ├── factuality_external_25.json       # 25 domain-independent CS/ML/systems held-out queries
 │   ├── factuality_live_tensorrag_25.json # 15 TensorRAG corpus queries + 10 OOD abstention queries
 │   └── results/                          # JSON & Markdown reports (*_latest.{json,md})
+├── demo/
+│   └── index.html                        # Anthropic-inspired NanoDecoderLM interactive playground UI
 ├── docs/
 │   └── decisions.md                      # Architecture Decision Records (ADR-001 through ADR-010)
 ├── notebooks/
@@ -183,6 +209,7 @@ nanollm-eval-lab/
 │   └── qlora_finetune.ipynb              # Colab T4 4-bit NF4 QLoRA notebook (Qwen2.5-1.5B)
 ├── scripts/
 │   ├── benchmark_kv_cache.py             # KV-cache latency, footprint & Roofline GFLOP/s benchmark
+│   ├── demo_app.py                       # Local HTTP server for interactive NanoDecoderLM Playground
 │   ├── eval_lora_before_after.py         # CPU LoRA training & 5-prompt before/after diagnostic
 │   ├── evaluate_factuality.py            # Factuality benchmark harness (live | mock)
 │   ├── generate.py                       # CLI text generation for trained NanoDecoderLM
@@ -201,6 +228,7 @@ nanollm-eval-lab/
 │   └── tensor_rag_client.py              # Async HTTPX SSE client (live & mock)
 ├── tests/
 │   ├── test_ablation_variants.py         # Causal mask, KV-cache parity & sampling across variants
+│   ├── test_demo_app.py                  # Playground engine, metadata loader & KV race parity
 │   ├── test_factuality_eval.py           # Exact citation matching, SSE parsing, abstention & external suite
 │   ├── test_kv_cache_equivalence.py      # Logit parity (< 1e-5), causal leakage & slow overfit test
 │   ├── test_nli_discrimination.py        # 10 contrastive faithful vs. contradictory NLI pairs
@@ -248,6 +276,7 @@ make test-all  # all tests including @pytest.mark.slow
 make bench-kv       # Regenerate KV-cache latency & Roofline report
 make train          # Train NanoDecoderLM on TinyStories (600 steps)
 make generate       # Sample text from trained checkpoint
+make demo           # Launch interactive web Playground at http://localhost:8050
 make ablation       # Run 5-variant architectural ablation (250 steps each)
 make eval-mock      # Run 50-query synthetic regression + CPU LoRA
 make eval-external  # Run 25-query external held-out + CPU LoRA

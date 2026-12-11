@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NanoLLM-Eval-Lab — Interactive Transformer Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F7F5F0;
+      --bg-surface: #FDFCF9;
+      --bg-card: #FFFFFF;
+      --bg-recessed: #EFECE4;
+      --bg-recessed-alt: #E9E4D9;
+
+      --border-hairline: #E4DFD5;
+      --border-strong: #CFC8BA;
+
+      --ink-primary: #191918;
+      --ink-secondary: #5C5852;
+      --ink-muted: #6B655C;
+
+      --accent-terracotta: #C96442;
+      --accent-terracotta-hover: #B25332;
+      --accent-terracotta-text: #AE4E2E;
+      --accent-terracotta-btn: #B55333;
+      --accent-terracotta-btn-hover: #9E4425;
+      --accent-terracotta-soft: rgba(201, 100, 66, 0.10);
+
+      --accent-sage: #2E6F52;
+      --accent-sage-soft: rgba(46, 111, 82, 0.10);
+
+      --accent-amber: #8C4F14;
+      --accent-amber-soft: rgba(166, 96, 26, 0.10);
+
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --container-max: 1280px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    /* Subtle paper grain atmosphere via pure CSS radial wash */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(1200px 600px at 12% -5%, rgba(201, 100, 66, 0.035), transparent 65%),
+        radial-gradient(900px 500px at 88% 8%, rgba(46, 111, 82, 0.025), transparent 60%);
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-terracotta);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ---------------- Masthead ---------------- */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      background: rgba(247, 245, 240, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .masthead-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.125rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: color 160ms var(--ease-out);
+      padding: 4px 0;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink-primary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+    }
+
+    .status-pill.is-live {
+      border-color: rgba(46, 111, 82, 0.25);
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage);
+    }
+
+    .status-pill.is-preview {
+      border-color: rgba(166, 96, 26, 0.28);
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .status-pill.is-live .status-dot {
+      box-shadow: 0 0 0 3px rgba(46, 111, 82, 0.16);
+    }
+
+    /* ---------------- Hero Intro (Compact Above-The-Fold) ---------------- */
+    .hero {
+      padding: 22px 0 18px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-terracotta-text);
+      margin: 0 0 6px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin: 0 0 8px;
+      max-width: 28ch;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      max-width: 76ch;
+    }
+
+    .hero-subtitle code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      background: var(--bg-recessed);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* ---------------- Primary Asymmetric Workspace ---------------- */
+    .playground-section {
+      padding-bottom: 48px;
+    }
+
+    .playground-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      min-width: 0;
+      transition: border-color 180ms var(--ease-out);
+    }
+
+    .studio-card {
+      background: var(--bg-card);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .studio-card > * {
+      min-width: 0;
+    }
+
+    .studio-top {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+
+    .section-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-pill {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      border-radius: var(--radius-pill);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 450;
+      cursor: pointer;
+      transition: all 150ms var(--ease-out);
+      line-height: 1.3;
+    }
+
+    .preset-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+      background: var(--bg-surface);
+    }
+
+    .preset-pill.is-active {
+      border-color: var(--accent-terracotta);
+      background: var(--accent-terracotta-soft);
+      color: var(--accent-terracotta-text);
+      font-weight: 500;
+    }
+
+    .prompt-wrap {
+      position: relative;
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      padding: 11px 13px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      line-height: 1.5;
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+    }
+
+    .prompt-textarea:hover {
+      border-color: var(--border-strong);
+    }
+
+    .prompt-textarea:focus {
+      outline: none;
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px var(--accent-terracotta-soft);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-terracotta-btn);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-terracotta-btn-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-recessed);
+    }
+
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn.is-loading .btn-spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .action-hint {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Inline Notice / Error Banner */
+    .notice-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 14px 20px 0;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(166, 96, 26, 0.25);
+      color: #7A440E;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .notice-banner.is-visible {
+      display: flex;
+    }
+
+    .notice-banner code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(166, 96, 26, 0.18);
+    }
+
+    .notice-dismiss {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0 4px;
+      font-size: 16px;
+      line-height: 1;
+      opacity: 0.7;
+    }
+
+    .notice-dismiss:hover {
+      opacity: 1;
+    }
+
+    /* Reading Canvas */
+    .reading-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 140ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .seg-btn.is-active {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(25, 25, 24, 0.06);
+    }
+
+    .token-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .reading-canvas {
+      padding: 24px 24px 26px;
+      min-height: 220px;
+      background: var(--bg-card);
+    }
+
+    .prose-output {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      line-height: 1.75;
+      color: var(--ink-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .prose-prompt {
+      color: var(--ink-secondary);
+    }
+
+    .prose-completion {
+      color: var(--ink-primary);
+    }
+
+    .prose-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background: var(--accent-terracotta);
+      vertical-align: -0.14em;
+      margin-left: 2px;
+      opacity: 0.75;
+    }
+
+    .tokens-output {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .tokens-output.is-visible {
+      display: flex;
+    }
+
+    .prose-output.is-hidden {
+      display: none;
+    }
+
+    .bpe-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.35;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      white-space: pre;
+      cursor: default;
+      transition: border-color 120ms ease, transform 120ms ease;
+    }
+
+    .bpe-chip:nth-child(odd) {
+      background: var(--bg-recessed);
+    }
+
+    .bpe-chip:nth-child(even) {
+      background: var(--bg-surface);
+    }
+
+    .bpe-chip:hover {
+      border-color: var(--accent-terracotta);
+      transform: translateY(-1px);
+      z-index: 2;
+    }
+
+    .bpe-chip-newline {
+      color: #9E4425;
+      font-size: 10.5px;
+    }
+
+    .bpe-chip:hover::after {
+      content: "#" attr(data-index);
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Synced CLI Footer */
+    .cli-footer {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 16px;
+      background: var(--bg-recessed);
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .cli-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      padding-top: 3px;
+    }
+
+    .cli-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: visible;
+      line-height: 1.45;
+      flex: 1;
+      min-width: 0;
+      padding: 1px 0;
+    }
+
+    .btn-copy {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 140ms var(--ease-out);
+    }
+
+    .btn-copy:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .btn-copy.is-copied {
+      border-color: var(--accent-sage);
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage);
+    }
+
+    /* ---------------- Right Column: Controls, Telemetry, Race ---------------- */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel-card {
+      padding: 18px 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .control-head label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .control-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .control-readout-note {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--bg-recessed-alt);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-terracotta);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 1px 3px rgba(25, 25, 24, 0.22);
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 120ms ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: var(--accent-terracotta-hover);
+      transform: scale(1.08);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-terracotta);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 1px 3px rgba(25, 25, 24, 0.22);
+      cursor: pointer;
+    }
+
+    .seed-cache-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .seed-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seed-box label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .seed-input {
+      width: 78px;
+      height: 32px;
+      padding: 0 9px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .seed-input:focus {
+      outline: none;
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px var(--accent-terracotta-soft);
+    }
+
+    /* Toggle Switch */
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 38px;
+      height: 21px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      transition: background-color 180ms var(--ease-out);
+      flex-shrink: 0;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(25, 25, 24, 0.2);
+      transition: transform 180ms var(--ease-out);
+    }
+
+    .toggle-input:checked + .toggle-track {
+      background: var(--accent-sage);
+    }
+
+    .toggle-input:checked + .toggle-track::after {
+      transform: translateX(17px);
+    }
+
+    .toggle-input:focus-visible + .toggle-track {
+      outline: 2px solid var(--accent-terracotta);
+      outline-offset: 2px;
+    }
+
+    /* Live Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* KV-Cache Race Panel */
+    .race-card {
+      padding: 18px 20px;
+    }
+
+    .race-empty {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .race-ref-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 5px 10px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-primary);
+    }
+
+    .race-results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .race-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speedup-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-terracotta-soft);
+      color: var(--accent-terracotta-text);
+      border: 1px solid rgba(201, 100, 66, 0.25);
+    }
+
+    .parity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage);
+      border: 1px solid rgba(46, 111, 82, 0.25);
+    }
+
+    .parity-badge.is-mismatch {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border-color: rgba(166, 96, 26, 0.25);
+    }
+
+    .race-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .race-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .race-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .race-bar-meta strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .race-track {
+      height: 9px;
+      background: var(--bg-recessed);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .race-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 450ms var(--ease-out);
+    }
+
+    .race-fill.no-cache {
+      background: var(--ink-muted);
+    }
+
+    .race-fill.kv-cache {
+      background: var(--accent-sage);
+    }
+
+    /* ---------------- Below-the-Fold Research Sections ---------------- */
+    .research-section {
+      padding: 44px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      margin: 4px 0 0;
+      color: var(--ink-primary);
+    }
+
+    .section-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* Dual SVG Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px 14px;
+      position: relative;
+      min-width: 0;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 2px;
+      display: inline-block;
+    }
+
+    .legend-line.solid-terracotta {
+      background: var(--accent-terracotta);
+    }
+
+    .legend-line.dashed-charcoal {
+      border-top: 2px dashed var(--ink-secondary);
+      height: 0;
+    }
+
+    .chart-svg-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: nowrap;
+      max-width: calc(100% - 12px);
+      opacity: 0;
+      transform: translate(-50%, -100%);
+      transition: opacity 110ms ease;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(25, 25, 24, 0.16);
+    }
+
+    .chart-tooltip.is-visible {
+      opacity: 1;
+    }
+
+    /* Benchmarks 2-Column Grid */
+    .benchmarks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .table-card-head {
+      margin-bottom: 12px;
+    }
+
+    .table-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0 0 3px;
+    }
+
+    .table-card-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.data-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr.is-baseline {
+      background: var(--bg-surface);
+    }
+
+    .delta-pos {
+      color: var(--accent-terracotta-text);
+    }
+
+    .delta-neg {
+      color: var(--accent-sage);
+      font-weight: 500;
+    }
+
+    .delta-ref {
+      color: var(--ink-muted);
+    }
+
+    .speedup-cell {
+      color: var(--accent-sage);
+      font-weight: 600;
+    }
+
+    .roofline-note {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .roofline-note strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* ---------------- Footer ---------------- */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 22px 0 32px;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-inner code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: var(--bg-recessed);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* ---------------- Responsive ---------------- */
+    @media (max-width: 960px) {
+      .brand-tag {
+        display: none;
+      }
+
+      .playground-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .charts-grid,
+      .benchmarks-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .masthead {
+        height: auto;
+        min-height: 54px;
+        padding: 8px 0;
+      }
+
+      .masthead-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .brand-title {
+        font-size: 0.95rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .status-pill {
+        font-size: 10px;
+        padding: 3px 8px;
+        gap: 5px;
+      }
+
+      .studio-top {
+        padding: 16px 14px 14px;
+      }
+
+      .reading-header {
+        padding: 10px 14px;
+        gap: 8px;
+      }
+
+      .reading-canvas {
+        padding: 18px 14px 20px;
+      }
+
+      .cli-footer {
+        padding: 10px 14px;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+
+      table.data-table {
+        min-width: 460px;
+      }
+
+      .action-hint {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- A. Editorial Masthead -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-title">NanoLLM-Eval-Lab</span>
+        <span class="brand-tag" id="model-tag">NanoDecoderLM · 1.97M</span>
+      </div>
+
+      <div class="masthead-right">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#playground">Playground</a>
+          <a href="#training">Training</a>
+          <a href="#benchmarks">Benchmarks</a>
+        </nav>
+        <div class="status-pill is-preview" id="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Benchmark Preview Mode</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- B. Concise Hero Intro -->
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">PYTORCH FROM-SCRATCH TRANSFORMER · TINYSTORIES BENCHMARK</p>
+        <h1 class="hero-title">Decode, inspect, and benchmark a 2M-parameter Transformer in real time.</h1>
+        <p class="hero-subtitle">
+          A 4-layer decoder-only model (<code>d_model=192</code>, 6 heads, ByteLevel BPE <code>vocab_size=1024</code>) built from scratch with RoPE, RMSNorm, SwiGLU, KV-Caching, and zero external runtime dependencies.
+        </p>
+      </div>
+    </section>
+
+    <!-- C. Primary Asymmetric 2-Column Playground -->
+    <section class="playground-section" id="playground" aria-label="Interactive Inference Playground">
+      <div class="container">
+        <div class="playground-grid">
+          <!-- Left Column: Generation Studio -->
+          <div class="card studio-card">
+            <div class="studio-top">
+              <div class="section-label-row">
+                <span class="field-label">Prompt Presets</span>
+              </div>
+              <div class="presets-row" id="presets-row" role="group" aria-label="Story prompt presets">
+                <button type="button" class="preset-pill is-active" data-prompt="Once upon a time, a little">Once upon a time, a little</button>
+                <button type="button" class="preset-pill" data-prompt="One day, Lily found a">One day, Lily found a</button>
+                <button type="button" class="preset-pill" data-prompt="The small dog wanted to">The small dog wanted to</button>
+                <button type="button" class="preset-pill" data-prompt="Tom and his mom went to">Tom and his mom went to</button>
+              </div>
+
+              <div class="prompt-wrap">
+                <label class="field-label" for="prompt-input" style="display:block; margin-bottom:6px;">Prompt</label>
+                <textarea id="prompt-input" class="prompt-textarea" rows="2" spellcheck="false">Once upon a time, a little</textarea>
+              </div>
+
+              <div class="action-row">
+                <button type="button" id="btn-generate" class="btn btn-primary">
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span class="btn-label">Generate</span>
+                </button>
+                <button type="button" id="btn-race" class="btn btn-secondary">
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span class="btn-label">Race KV-Cache vs No-Cache</span>
+                </button>
+                <span class="action-hint">Ctrl/Cmd + Enter to run</span>
+              </div>
+            </div>
+
+            <!-- Inline Error / Offline Notice Banner -->
+            <div class="notice-banner" id="error-banner" role="alert">
+              <div>
+                <strong>Live inference server unreachable.</strong>
+                <span id="error-banner-text">
+                  You are viewing pre-captured benchmark data. Start the local PyTorch server with <code>make demo</code> (or <code>python3 scripts/demo_app.py</code>) and reload to run live generation.
+                </span>
+              </div>
+              <button type="button" class="notice-dismiss" id="error-dismiss" aria-label="Dismiss notice">&times;</button>
+            </div>
+
+            <!-- Reading Canvas Header -->
+            <div class="reading-header">
+              <div class="segmented-control" role="tablist" aria-label="Output inspection mode">
+                <button type="button" id="view-prose" class="seg-btn is-active" role="tab" aria-selected="true">Prose</button>
+                <button type="button" id="view-tokens" class="seg-btn" role="tab" aria-selected="false">BPE Tokens</button>
+              </div>
+              <span class="token-badge" id="token-count-badge">80 generated tokens</span>
+            </div>
+
+            <!-- Reading Canvas Body -->
+            <div class="reading-canvas">
+              <p class="prose-output" id="prose-output" aria-live="polite"><span class="prose-prompt" id="prose-prompt"></span><span class="prose-completion" id="prose-completion"></span><span class="prose-cursor" aria-hidden="true"></span></p>
+              <div class="tokens-output" id="tokens-output" aria-label="Decoded ByteLevel BPE tokens"></div>
+            </div>
+
+            <!-- Synced CLI Bar -->
+            <div class="cli-footer">
+              <span class="cli-label">CLI</span>
+              <code class="cli-code" id="cli-command">python3 scripts/generate.py --prompt "Once upon a time, a little" --max-new-tokens 80 --temperature 0.80 --top-k 30 --seed 42</code>
+              <button type="button" class="btn-copy" id="btn-copy-cli">Copy CLI</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Controls & Live Telemetry -->
+          <div class="controls-stack">
+            <!-- Sampling Controls Card -->
+            <section class="card panel-card" aria-label="Sampling Controls">
+              <div class="panel-header">
+                <h2 class="panel-title">Sampling Controls</h2>
+                <span class="panel-meta">ctx_len = 256</span>
+              </div>
+
+              <div class="slider-group">
+                <div class="control-item">
+                  <div class="control-head">
+                    <label for="slider-tokens">Max New Tokens</label>
+                    <span class="control-readout" id="val-tokens">80</span>
+                  </div>
+                  <input type="range" id="slider-tokens" min="16" max="160" step="8" value="80" />
+                </div>
+
+                <div class="control-item">
+                  <div class="control-head">
+                    <label for="slider-temp">Temperature</label>
+                    <span class="control-readout" id="val-temp">0.80</span>
+                  </div>
+                  <input type="range" id="slider-temp" min="0" max="1.5" step="0.05" value="0.80" />
+                </div>
+
+                <div class="control-item">
+                  <div class="control-head">
+                    <label for="slider-topk">Top-K</label>
+                    <span class="control-readout" id="val-topk">30</span>
+                  </div>
+                  <input type="range" id="slider-topk" min="0" max="80" step="5" value="30" />
+                </div>
+              </div>
+
+              <div class="seed-cache-row">
+                <div class="seed-box">
+                  <label for="input-seed">Seed</label>
+                  <input type="number" id="input-seed" class="seed-input" value="42" min="0" max="999999" />
+                </div>
+                <label class="toggle-wrap" for="toggle-kv-cache">
+                  <span class="toggle-label">Use KV-Cache</span>
+                  <input type="checkbox" id="toggle-kv-cache" class="toggle-input" checked />
+                  <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Live Telemetry Grid -->
+            <section class="telemetry-grid" aria-label="Live Inference Telemetry">
+              <div class="stat-tile">
+                <div class="stat-label">Latency</div>
+                <div class="stat-value" id="stat-latency">201.5 ms</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Throughput</div>
+                <div class="stat-value" id="stat-throughput">397.0 tok/s</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">KV Footprint</div>
+                <div class="stat-value" id="stat-kv-footprint">516.00 KB</div>
+              </div>
+            </section>
+
+            <!-- KV-Cache vs No-Cache Race Card -->
+            <section class="card race-card" id="race-panel" aria-label="KV-Cache vs No-Cache Comparison">
+              <div class="panel-header" style="margin-bottom:10px;">
+                <h2 class="panel-title">KV-Cache vs No-Cache Race</h2>
+                <span class="panel-meta" id="race-meta-tag">Empirical parity</span>
+              </div>
+              <div id="race-body">
+                <div class="race-empty">
+                  <p style="margin: 0 0 10px;">Click <strong>Race KV-Cache vs No-Cache</strong> to run two identical seeded decodes back-to-back and verify exact token-by-token parity alongside live latency speedup.</p>
+                  <div class="race-ref-badge">Reference scaling at L=1024: 19.71x speedup</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- D1. Training Progress Section -->
+    <section class="research-section" id="training">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow" style="margin-bottom:2px;">TRAINING TELEMETRY</p>
+            <h2 class="section-title">TinyStories Convergence Curve</h2>
+          </div>
+          <p class="section-desc">
+            600 optimization steps on 1,041,028 training tokens and 99,313 held-out validation tokens (<code>batch_size=16</code>, <code>seq_len=128</code>, <code>lr=1e-3</code>).
+          </p>
+        </div>
+
+        <div class="kpi-strip" id="training-kpis">
+          <div class="kpi-tile">
+            <div class="kpi-label">Parameters</div>
+            <div class="kpi-val" id="kpi-params">1,967,808</div>
+            <div class="kpi-sub">4L · d192 · 6H · vocab 1024</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Val Loss</div>
+            <div class="kpi-val" id="kpi-loss">6.9743 → 2.8723</div>
+            <div class="kpi-sub">Cross-entropy nats/token</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Val Perplexity</div>
+            <div class="kpi-val" id="kpi-ppl">1068.81 → 17.68</div>
+            <div class="kpi-sub">60.45× reduction</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Train Speed</div>
+            <div class="kpi-val" id="kpi-speed">6,311.5 tok/s</div>
+            <div class="kpi-sub" id="kpi-elapsed">CPU · 193.17s total</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <!-- Panel 1: Loss -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3 class="chart-title">Train vs Validation Loss</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-line dashed-charcoal"></span>Train</span>
+                <span class="legend-item"><span class="legend-line solid-terracotta"></span>Val</span>
+              </div>
+            </div>
+            <div class="chart-svg-wrap" id="loss-chart-wrap">
+              <svg id="loss-chart" class="chart-svg" viewBox="0 0 540 240" role="img" aria-label="Training and validation loss curve across steps 0 to 600"></svg>
+              <div class="chart-tooltip" id="loss-tooltip"></div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Perplexity -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3 class="chart-title">Held-Out Validation Perplexity (log₁₀)</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-line solid-terracotta"></span>Val PPL</span>
+              </div>
+            </div>
+            <div class="chart-svg-wrap" id="ppl-chart-wrap">
+              <svg id="ppl-chart" class="chart-svg" viewBox="0 0 540 240" role="img" aria-label="Validation perplexity on log10 scale from step 0 to 600"></svg>
+              <div class="chart-tooltip" id="ppl-tooltip"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- D2. Empirical Verification & Benchmarks Grid -->
+    <section class="research-section" id="benchmarks">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow" style="margin-bottom:2px;">EMPIRICAL VERIFICATION</p>
+            <h2 class="section-title">Architectural Ablations &amp; KV-Cache Scaling</h2>
+          </div>
+          <p class="section-desc">
+            Controlled experiments verifying positional encodings, normalization, activation gating, and O(L) vs O(L²) decoding dynamics.
+          </p>
+        </div>
+
+        <div class="benchmarks-grid">
+          <!-- Left Card: 5-Variant Architectural Ablation -->
+          <div class="table-card">
+            <div class="table-card-head">
+              <h3 class="table-card-title">5-Variant Architectural Ablation</h3>
+              <p class="table-card-sub">250 steps on TinyStories partitioned validation split (d=192, 6H, 4L, seed=42)</p>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="ablation-table">
+                <thead>
+                  <tr>
+                    <th>Variant</th>
+                    <th class="num">Params</th>
+                    <th class="num">Val PPL</th>
+                    <th class="num">Δ PPL</th>
+                    <th class="num">Step Time</th>
+                  </tr>
+                </thead>
+                <tbody id="ablation-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Card: KV-Cache Scaling & Roofline Summary -->
+          <div class="table-card">
+            <div class="table-card-head">
+              <h3 class="table-card-title">KV-Cache Scaling &amp; Roofline Summary</h3>
+              <p class="table-card-sub">Prefill 16 tokens, decode to L=64..1024 (d=256, 8H, 4L, CPU)</p>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="kv-table">
+                <thead>
+                  <tr>
+                    <th>Seq Len</th>
+                    <th class="num">No-Cache</th>
+                    <th class="num">KV-Cache</th>
+                    <th class="num">Speedup</th>
+                    <th class="num">KV RAM</th>
+                  </tr>
+                </thead>
+                <tbody id="kv-tbody"></tbody>
+              </table>
+            </div>
+            <div class="roofline-note">
+              <strong>Roofline insight:</strong> SGEMM compute-bound (81–149 GFLOP/s) vs incremental GEMV bandwidth-bound (2.9–8.5 GFLOP/s).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- E. Minimal Editorial Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>NanoLLM-Eval-Lab v0.2.0 · PyTorch Decoder-Only Transformer · TinyStories 1.97M Checkpoint</div>
+      <div>CLI parity: <code>make generate</code> · <code>make demo</code></div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------------
+         Embedded Fallback Data (exact repository numbers)
+         Used immediately on DOMContentLoaded and when offline / static.
+         --------------------------------------------------------------- */
+      const INITIAL_SAMPLE = {
+        prompt: "Once upon a time, a little",
+        completion:
+          ' rabbit came to a big tree. She was very excited. Her mom was very excited and decided to play with her mom.\n\nLily was scared and said, "The little girl was a big tree so marry. This is sad that it was too fast. It\u2019s have to be a great jog. In the fillow press, but',
+        generated_token_count: 80,
+        elapsed_ms: 201.5,
+        tok_per_sec: 397.0,
+        kv_cache_footprint_kb: 516.00,
+        tokens: [
+          " rabbit", " came", " to", " a", " big", " tree", ".", " She", " was", " very",
+          " excit", "ed", ".", " Her", " mom", " was", " very", " excit", "ed", " and",
+          " dec", "ided", " to", " play", " with", " her", " mom", ".", "\n", "\n",
+          "L", "ily", " was", " sc", "ared", " and", " said", ",", " \"", "The",
+          " lit", "tle", " girl", " was", " a", " big", " tree", " so", " m", "arry",
+          ".", " This", " is", " sad", " that", " it", " was", " too", " fast", ".",
+          " It", "\u2019", "s", " have", " to", " be", " a", " great", " j", "og",
+          ".", " In", " the", " f", "ill", "ow", " pr", "ess", ",", " but"
+        ]
+      };
+
+      const FALLBACK_META = {
+        checkpoint_loaded: false,
+        device: "cpu",
+        model_config: {
+          vocab_size: 1024,
+          d_model: 192,
+          n_heads: 6,
+          n_layers: 4,
+          max_seq_len: 256,
+          pos_encoding: "rope",
+          norm_type: "rmsnorm",
+          mlp_type: "swiglu",
+          parameters: 1967808
+        },
+        training: {
+          hardware: { device: "cpu" },
+          training: {
+            steps: 600,
+            initial_val_loss: 6.9743,
+            initial_val_perplexity: 1068.81,
+            final_train_loss: 3.0211,
+            final_val_loss: 2.8723,
+            final_val_perplexity: 17.68,
+            elapsed_seconds: 193.17,
+            tokens_per_sec: 6311.5,
+            curve: [
+              { step: 0, train_loss: null, val_loss: 6.9743, val_perplexity: 1068.81 },
+              { step: 100, train_loss: 4.7001, val_loss: 4.3613, val_perplexity: 78.36 },
+              { step: 200, train_loss: 3.6791, val_loss: 3.5756, val_perplexity: 35.71 },
+              { step: 300, train_loss: 3.3650, val_loss: 3.2631, val_perplexity: 26.13 },
+              { step: 400, train_loss: 3.1717, val_loss: 3.0491, val_perplexity: 21.10 },
+              { step: 500, train_loss: 2.9732, val_loss: 2.9350, val_perplexity: 18.82 },
+              { step: 600, train_loss: 3.0211, val_loss: 2.8723, val_perplexity: 17.68 }
+            ]
+          }
+        },
+        ablation: {
+          results: [
+            {
+              variant: "RoPE + RMSNorm + SwiGLU (Baseline)",
+              params: 1967808,
+              val_perplexity: 40.10,
+              delta_ppl_vs_baseline: 0.0,
+              ms_per_step: 378.7
+            },
+            {
+              variant: "Sinusoidal + RMSNorm + SwiGLU",
+              params: 1967808,
+              val_perplexity: 58.05,
+              delta_ppl_vs_baseline: 17.95,
+              ms_per_step: 408.7
+            },
+            {
+              variant: "No-PE + RMSNorm + SwiGLU",
+              params: 1967808,
+              val_perplexity: 48.61,
+              delta_ppl_vs_baseline: 8.51,
+              ms_per_step: 397.5
+            },
+            {
+              variant: "RoPE + LayerNorm + SwiGLU",
+              params: 1969536,
+              val_perplexity: 39.88,
+              delta_ppl_vs_baseline: -0.21,
+              ms_per_step: 303.5
+            },
+            {
+              variant: "RoPE + RMSNorm + GELU",
+              params: 1967808,
+              val_perplexity: 39.41,
+              delta_ppl_vs_baseline: -0.68,
+              ms_per_step: 320.5
+            }
+          ]
+        },
+        kv_bench: {
+          results: [
+            { total_length: 64, no_cache_ms: 117.78, kv_cache_ms: 56.34, speedup: 2.09, kv_cache_footprint_kb: 512.0 },
+            { total_length: 128, no_cache_ms: 439.19, kv_cache_ms: 124.34, speedup: 3.53, kv_cache_footprint_kb: 1024.0 },
+            { total_length: 256, no_cache_ms: 1786.95, kv_cache_ms: 588.87, speedup: 3.03, kv_cache_footprint_kb: 2048.0 },
+            { total_length: 512, no_cache_ms: 9709.20, kv_cache_ms: 699.50, speedup: 13.88, kv_cache_footprint_kb: 4096.0 },
+            { total_length: 1024, no_cache_ms: 66226.55, kv_cache_ms: 3360.72, speedup: 19.71, kv_cache_footprint_kb: 8192.0 }
+          ]
+        }
+      };
+
+      /* ---------------------------------------------------------------
+         DOM References
+         --------------------------------------------------------------- */
+      const els = {
+        statusPill: document.getElementById("status-pill"),
+        statusText: document.getElementById("status-text"),
+        modelTag: document.getElementById("model-tag"),
+
+        presetsRow: document.getElementById("presets-row"),
+        promptInput: document.getElementById("prompt-input"),
+        btnGenerate: document.getElementById("btn-generate"),
+        btnRace: document.getElementById("btn-race"),
+
+        errorBanner: document.getElementById("error-banner"),
+        errorBannerText: document.getElementById("error-banner-text"),
+        errorDismiss: document.getElementById("error-dismiss"),
+
+        viewProse: document.getElementById("view-prose"),
+        viewTokens: document.getElementById("view-tokens"),
+        tokenCountBadge: document.getElementById("token-count-badge"),
+        proseOutput: document.getElementById("prose-output"),
+        prosePrompt: document.getElementById("prose-prompt"),
+        proseCompletion: document.getElementById("prose-completion"),
+        tokensOutput: document.getElementById("tokens-output"),
+
+        cliCommand: document.getElementById("cli-command"),
+        btnCopyCli: document.getElementById("btn-copy-cli"),
+
+        sliderTokens: document.getElementById("slider-tokens"),
+        valTokens: document.getElementById("val-tokens"),
+        sliderTemp: document.getElementById("slider-temp"),
+        valTemp: document.getElementById("val-temp"),
+        sliderTopK: document.getElementById("slider-topk"),
+        valTopK: document.getElementById("val-topk"),
+        inputSeed: document.getElementById("input-seed"),
+        toggleKvCache: document.getElementById("toggle-kv-cache"),
+
+        statLatency: document.getElementById("stat-latency"),
+        statThroughput: document.getElementById("stat-throughput"),
+        statKvFootprint: document.getElementById("stat-kv-footprint"),
+
+        racePanel: document.getElementById("race-panel"),
+        raceMetaTag: document.getElementById("race-meta-tag"),
+        raceBody: document.getElementById("race-body"),
+
+        kpiParams: document.getElementById("kpi-params"),
+        kpiLoss: document.getElementById("kpi-loss"),
+        kpiPpl: document.getElementById("kpi-ppl"),
+        kpiSpeed: document.getElementById("kpi-speed"),
+        kpiElapsed: document.getElementById("kpi-elapsed"),
+
+        lossChart: document.getElementById("loss-chart"),
+        lossTooltip: document.getElementById("loss-tooltip"),
+        pplChart: document.getElementById("ppl-chart"),
+        pplTooltip: document.getElementById("ppl-tooltip"),
+
+        ablationTbody: document.getElementById("ablation-tbody"),
+        kvTbody: document.getElementById("kv-tbody")
+      };
+
+      const state = {
+        activeView: "prose",
+        isRunning: false,
+        lastTokens: INITIAL_SAMPLE.tokens,
+        meta: FALLBACK_META
+      };
+
+      /* ---------------------------------------------------------------
+         Utilities
+         --------------------------------------------------------------- */
+      function formatInt(n) {
+        return Number(n).toLocaleString("en-US");
+      }
+
+      function normalizeDisplayText(text) {
+        if (typeof text !== "string") return "";
+        // Gently normalize common UTF-8 mojibake sequences if encountered
+        return text
+          .replace(/\u00e2\u20ac\u2122/g, "\u2019")
+          .replace(/\u00e2\u20ac\u0153/g, "\u201c")
+          .replace(/\u00e2\u20ac\u009d/g, "\u201d")
+          .replace(/\u00e2\u20ac\u201d/g, "\u2014");
+      }
+
+      function shellEscapePrompt(str) {
+        return String(str).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
+      }
+
+      function syncPresetHighlight() {
+        const current = els.promptInput.value;
+        const buttons = els.presetsRow.querySelectorAll(".preset-pill");
+        buttons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.prompt === current);
+        });
+      }
+
+      function syncCliBar() {
+        const prompt = els.promptInput.value.trim() || "Once upon a time,";
+        const maxTokens = els.sliderTokens.value;
+        const temp = Number(els.sliderTemp.value).toFixed(2);
+        const topK = els.sliderTopK.value;
+        const seed = els.inputSeed.value || "42";
+        const cacheFlag = els.toggleKvCache.checked ? "" : " --no-kv-cache";
+
+        els.cliCommand.textContent =
+          `python3 scripts/generate.py --prompt "${shellEscapePrompt(prompt)}" --max-new-tokens ${maxTokens} --temperature ${temp} --top-k ${topK} --seed ${seed}${cacheFlag}`;
+      }
+
+      function syncControlReadouts() {
+        els.valTokens.textContent = els.sliderTokens.value;
+
+        const tVal = Number(els.sliderTemp.value);
+        if (tVal === 0) {
+          els.valTemp.innerHTML = `0.00 <span class="control-readout-note">(greedy)</span>`;
+        } else {
+          els.valTemp.textContent = tVal.toFixed(2);
+        }
+
+        const kVal = Number(els.sliderTopK.value);
+        if (kVal === 0) {
+          els.valTopK.innerHTML = `0 <span class="control-readout-note">(full vocab)</span>`;
+        } else {
+          els.valTopK.textContent = String(kVal);
+        }
+
+        syncCliBar();
+      }
+
+      function setViewMode(mode) {
+        state.activeView = mode;
+        const isProse = mode === "prose";
+        els.viewProse.classList.toggle("is-active", isProse);
+        els.viewProse.setAttribute("aria-selected", String(isProse));
+        els.viewTokens.classList.toggle("is-active", !isProse);
+        els.viewTokens.setAttribute("aria-selected", String(!isProse));
+
+        els.proseOutput.classList.toggle("is-hidden", !isProse);
+        els.tokensOutput.classList.toggle("is-visible", !isProse);
+      }
+
+      function renderTokensView(tokens) {
+        els.tokensOutput.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        tokens.forEach((tok, idx) => {
+          const span = document.createElement("span");
+          span.className = "bpe-chip";
+          span.setAttribute("data-index", String(idx));
+          span.title = `Token #${idx}: ${JSON.stringify(tok)}`;
+
+          const normalized = normalizeDisplayText(tok);
+          if (normalized === "\n" || normalized === "\r\n") {
+            span.classList.add("bpe-chip-newline");
+            span.textContent = "\\n";
+          } else if (normalized.includes("\n")) {
+            span.textContent = normalized.replace(/\n/g, "\\n");
+          } else if (normalized === "") {
+            span.textContent = "∅";
+          } else {
+            span.textContent = normalized;
+          }
+          frag.appendChild(span);
+        });
+        els.tokensOutput.appendChild(frag);
+      }
+
+      function renderGenerationResult(data) {
+        const promptText = normalizeDisplayText(data.prompt || "");
+        let completionText = normalizeDisplayText(data.completion || "");
+        // Ensure clean spacing boundary if completion starts smoothly
+        els.prosePrompt.textContent = promptText;
+        els.proseCompletion.textContent = completionText;
+
+        const tokens = Array.isArray(data.tokens) ? data.tokens : [];
+        state.lastTokens = tokens;
+        renderTokensView(tokens);
+
+        const count =
+          typeof data.generated_token_count === "number"
+            ? data.generated_token_count
+            : tokens.length;
+        els.tokenCountBadge.textContent = `${count} generated token${count === 1 ? "" : "s"}`;
+
+        els.statLatency.textContent = `${Number(data.elapsed_ms).toFixed(1)} ms`;
+        els.statThroughput.textContent = `${Number(data.tok_per_sec).toFixed(1)} tok/s`;
+        els.statKvFootprint.textContent = `${Number(data.kv_cache_footprint_kb).toFixed(2)} KB`;
+
+        if (data.compare_kv_cache) {
+          renderRacePanel(data);
+        }
+      }
+
+      function renderRacePanel(data) {
+        const kvMs = Number(data.kv_cache_ms || 0);
+        const noMs = Number(data.no_cache_ms || 0);
+        const speedup = Number(data.live_speedup || 1);
+        const exactMatch = Boolean(data.exact_match);
+        const maxMs = Math.max(kvMs, noMs, 1);
+
+        const noPct = Math.max(4, (noMs / maxMs) * 100);
+        const kvPct = Math.max(4, (kvMs / maxMs) * 100);
+
+        els.raceMetaTag.textContent = `Seed ${data.seed ?? els.inputSeed.value} · live comparison`;
+        els.raceBody.innerHTML = `
+          <div class="race-results">
+            <div class="race-badges-row">
+              <span class="speedup-pill">${speedup.toFixed(2)}x faster</span>
+              <span class="parity-badge ${exactMatch ? "" : "is-mismatch"}">
+                ${exactMatch ? "✓ Exact Token Parity Verified" : "Token Divergence Detected"}
+              </span>
+            </div>
+            <div class="race-bars">
+              <div class="race-bar-row">
+                <div class="race-bar-meta">
+                  <span>No-Cache (full recompute)</span>
+                  <strong>${noMs.toFixed(1)} ms</strong>
+                </div>
+                <div class="race-track">
+                  <div class="race-fill no-cache" style="width: ${noPct.toFixed(1)}%"></div>
+                </div>
+              </div>
+              <div class="race-bar-row">
+                <div class="race-bar-meta">
+                  <span>KV-Cache (incremental decode)</span>
+                  <strong>${kvMs.toFixed(1)} ms</strong>
+                </div>
+                <div class="race-track">
+                  <div class="race-fill kv-cache" style="width: ${kvPct.toFixed(1)}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function showErrorBanner(message) {
+        if (message) {
+          els.errorBannerText.innerHTML = message;
+        }
+        els.errorBanner.classList.add("is-visible");
+      }
+
+      function hideErrorBanner() {
+        els.errorBanner.classList.remove("is-visible");
+      }
+
+      function setLoadingState(loading, source) {
+        state.isRunning = loading;
+        els.btnGenerate.disabled = loading;
+        els.btnRace.disabled = loading;
+        els.btnGenerate.classList.toggle("is-loading", loading && source === "generate");
+        els.btnRace.classList.toggle("is-loading", loading && source === "race");
+      }
+
+      /* ---------------------------------------------------------------
+         API Calls
+         --------------------------------------------------------------- */
+      async function runGenerate(compareKvCache) {
+        if (state.isRunning) return;
+        hideErrorBanner();
+        setLoadingState(true, compareKvCache ? "race" : "generate");
+
+        const payload = {
+          prompt: els.promptInput.value,
+          max_new_tokens: Number(els.sliderTokens.value),
+          temperature: Number(els.sliderTemp.value),
+          top_k: Number(els.sliderTopK.value),
+          seed: Number(els.inputSeed.value || 42),
+          use_kv_cache: els.toggleKvCache.checked,
+          compare_kv_cache: Boolean(compareKvCache)
+        };
+
+        try {
+          const res = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+
+          renderGenerationResult(data);
+        } catch (err) {
+          const detail = err && err.message ? err.message : "Network error";
+          showErrorBanner(
+            `Could not reach <code>POST /api/generate</code> (${detail}). Start the local PyTorch server via <code>make demo</code> (or <code>python3 scripts/demo_app.py</code>) to run live inference.`
+          );
+        } finally {
+          setLoadingState(false, null);
+        }
+      }
+
+      async function fetchMetadata() {
+        try {
+          const res = await fetch("/api/meta", { cache: "no-store" });
+          if (!res.ok) return;
+          const meta = await res.json();
+          state.meta = meta;
+
+          if (meta.checkpoint_loaded) {
+            const dev = String(meta.device || "cpu").toUpperCase();
+            els.statusPill.classList.remove("is-preview");
+            els.statusPill.classList.add("is-live");
+            els.statusText.textContent = `Checkpoint Ready · ${dev}`;
+          } else {
+            els.statusPill.classList.remove("is-live");
+            els.statusPill.classList.add("is-preview");
+            els.statusText.textContent = "Benchmark Preview Mode";
+          }
+
+          if (meta.model_config && meta.model_config.parameters) {
+            const m = (meta.model_config.parameters / 1e6).toFixed(2);
+            els.modelTag.textContent = `NanoDecoderLM · ${m}M`;
+          }
+
+          renderTrainingSection(meta);
+          renderBenchmarksTables(meta);
+        } catch (_err) {
+          // Gracefully remain in Benchmark Preview Mode using embedded fallback data
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         SVG Chart Rendering (Precision Dual-Panel Charts + Hover)
+         --------------------------------------------------------------- */
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function positionChartTooltip(tooltip, cx, cy, W, H) {
+        const xRatio = cx / W;
+        const yRatio = cy / H;
+
+        let tx = "-50%";
+        let leftPct = xRatio * 100;
+        if (xRatio < 0.22) {
+          tx = "0%";
+          leftPct = Math.max(2, (cx - 10) / W * 100);
+        } else if (xRatio > 0.78) {
+          tx = "-100%";
+          leftPct = Math.min(98, (cx + 10) / W * 100);
+        }
+
+        let ty = "-100%";
+        let topPct = ((cy - 12) / H) * 100;
+        if (yRatio < 0.42) {
+          ty = "0%";
+          topPct = ((cy + 14) / H) * 100;
+        }
+
+        tooltip.style.left = `${leftPct}%`;
+        tooltip.style.top = `${topPct}%`;
+        tooltip.style.transform = `translate(${tx}, ${ty})`;
+      }
+
+      function renderLossChart(curve) {
+        const svg = els.lossChart;
+        const tooltip = els.lossTooltip;
+        svg.innerHTML = "";
+
+        const W = 540, H = 240;
+        const pad = { top: 16, right: 18, bottom: 32, left: 42 };
+        const pw = W - pad.left - pad.right;
+        const ph = H - pad.top - pad.bottom;
+
+        const minStep = 0, maxStep = 600;
+        const minY = 2.5, maxY = 7.3;
+
+        const xOf = (s) => pad.left + ((s - minStep) / (maxStep - minStep)) * pw;
+        const yOf = (v) => pad.top + ph - ((v - minY) / (maxY - minY)) * ph;
+
+        // Horizontal gridlines & Y ticks
+        [3, 4, 5, 6, 7].forEach((tick) => {
+          const y = yOf(tick);
+          svg.appendChild(createSvgEl("line", {
+            x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+            stroke: "#E4DFD5", "stroke-width": 1
+          }));
+          const txt = createSvgEl("text", {
+            x: pad.left - 8, y: y + 3.5,
+            "text-anchor": "end",
+            "font-family": "IBM Plex Mono, monospace",
+            "font-size": 10.5,
+            fill: "#6B655C"
+          });
+          txt.textContent = tick.toFixed(1);
+          svg.appendChild(txt);
+        });
+
+        // X axis ticks
+        curve.forEach((pt) => {
+          const x = xOf(pt.step);
+          svg.appendChild(createSvgEl("line", {
+            x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+            stroke: "#EFECE4", "stroke-width": 1
+          }));
+          const txt = createSvgEl("text", {
+            x, y: H - pad.bottom + 16,
+            "text-anchor": "middle",
+            "font-family": "IBM Plex Mono, monospace",
+            "font-size": 10.5,
+            fill: "#6B655C"
+          });
+          txt.textContent = String(pt.step);
+          svg.appendChild(txt);
+        });
+
+        // Train loss dashed line (steps with non-null train_loss)
+        const trainPts = curve.filter((d) => d.train_loss !== null && d.train_loss !== undefined);
+        if (trainPts.length > 1) {
+          const dTrain = trainPts
+            .map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.step).toFixed(1)},${yOf(p.train_loss).toFixed(1)}`)
+            .join(" ");
+          svg.appendChild(createSvgEl("path", {
+            d: dTrain,
+            fill: "none",
+            stroke: "#5C5852",
+            "stroke-width": 1.8,
+            "stroke-dasharray": "5 4"
+          }));
+        }
+
+        // Val loss solid terracotta line
+        const dVal = curve
+          .map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.step).toFixed(1)},${yOf(p.val_loss).toFixed(1)}`)
+          .join(" ");
+        svg.appendChild(createSvgEl("path", {
+          d: dVal,
+          fill: "none",
+          stroke: "#C96442",
+          "stroke-width": 2.25,
+          "stroke-linejoin": "round",
+          "stroke-linecap": "round"
+        }));
+
+        // Hover crosshair line
+        const guideLine = createSvgEl("line", {
+          x1: 0, y1: pad.top, x2: 0, y2: H - pad.bottom,
+          stroke: "#CFC8BA", "stroke-width": 1, "stroke-dasharray": "3 3",
+          visibility: "hidden"
+        });
+        svg.appendChild(guideLine);
+
+        // Points + hit targets
+        curve.forEach((pt) => {
+          const cx = xOf(pt.step);
+          const cyVal = yOf(pt.val_loss);
+
+          if (pt.train_loss !== null && pt.train_loss !== undefined) {
+            svg.appendChild(createSvgEl("circle", {
+              cx, cy: yOf(pt.train_loss), r: 3,
+              fill: "#FFFFFF", stroke: "#5C5852", "stroke-width": 1.5
+            }));
+          }
+
+          const dot = createSvgEl("circle", {
+            cx, cy: cyVal, r: 3.8,
+            fill: "#C96442", stroke: "#FFFFFF", "stroke-width": 1.5
+          });
+          svg.appendChild(dot);
+
+          const hit = createSvgEl("rect", {
+            x: cx - pw / (curve.length * 2),
+            y: pad.top,
+            width: pw / curve.length,
+            height: ph,
+            fill: "transparent",
+            style: "cursor: crosshair;"
+          });
+
+          hit.addEventListener("mouseenter", () => {
+            dot.setAttribute("r", "5.5");
+            guideLine.setAttribute("x1", String(cx));
+            guideLine.setAttribute("x2", String(cx));
+            guideLine.setAttribute("visibility", "visible");
+
+            const trainStr = pt.train_loss != null ? `Train: ${pt.train_loss.toFixed(4)}<br>` : "";
+            tooltip.innerHTML =
+              `<strong>Step ${pt.step}</strong><br>${trainStr}Val: ${pt.val_loss.toFixed(4)}<br>PPL: ${pt.val_perplexity.toFixed(2)}`;
+            positionChartTooltip(tooltip, cx, cyVal, W, H);
+            tooltip.classList.add("is-visible");
+          });
+
+          hit.addEventListener("mouseleave", () => {
+            dot.setAttribute("r", "3.8");
+            guideLine.setAttribute("visibility", "hidden");
+            tooltip.classList.remove("is-visible");
+          });
+
+          svg.appendChild(hit);
+        });
+      }
+
+      function renderPplChart(curve) {
+        const svg = els.pplChart;
+        const tooltip = els.pplTooltip;
+        svg.innerHTML = "";
+
+        const W = 540, H = 240;
+        const pad = { top: 16, right: 18, bottom: 32, left: 46 };
+        const pw = W - pad.left - pad.right;
+        const ph = H - pad.top - pad.bottom;
+
+        const minStep = 0, maxStep = 600;
+        const logMin = Math.log10(10);
+        const logMax = Math.log10(1500);
+
+        const xOf = (s) => pad.left + ((s - minStep) / (maxStep - minStep)) * pw;
+        const yOf = (v) => {
+          const lv = Math.log10(Math.max(10, Math.min(1500, v)));
+          return pad.top + ph - ((lv - logMin) / (logMax - logMin)) * ph;
+        };
+
+        // Log ticks
+        [10, 30, 100, 300, 1000].forEach((tick) => {
+          const y = yOf(tick);
+          svg.appendChild(createSvgEl("line", {
+            x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+            stroke: "#E4DFD5", "stroke-width": 1
+          }));
+          const txt = createSvgEl("text", {
+            x: pad.left - 8, y: y + 3.5,
+            "text-anchor": "end",
+            "font-family": "IBM Plex Mono, monospace",
+            "font-size": 10.5,
+            fill: "#6B655C"
+          });
+          txt.textContent = String(tick);
+          svg.appendChild(txt);
+        });
+
+        // X ticks
+        curve.forEach((pt) => {
+          const x = xOf(pt.step);
+          svg.appendChild(createSvgEl("line", {
+            x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+            stroke: "#EFECE4", "stroke-width": 1
+          }));
+          const txt = createSvgEl("text", {
+            x, y: H - pad.bottom + 16,
+            "text-anchor": "middle",
+            "font-family": "IBM Plex Mono, monospace",
+            "font-size": 10.5,
+            fill: "#6B655C"
+          });
+          txt.textContent = String(pt.step);
+          svg.appendChild(txt);
+        });
+
+        // Soft area fill under curve
+        const areaPath =
+          curve.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.step).toFixed(1)},${yOf(p.val_perplexity).toFixed(1)}`).join(" ") +
+          ` L${xOf(curve[curve.length - 1].step).toFixed(1)},${(H - pad.bottom).toFixed(1)} L${xOf(curve[0].step).toFixed(1)},${(H - pad.bottom).toFixed(1)} Z`;
+
+        svg.appendChild(createSvgEl("path", {
+          d: areaPath,
+          fill: "rgba(201, 100, 66, 0.08)"
+        }));
+
+        const linePath = curve
+          .map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.step).toFixed(1)},${yOf(p.val_perplexity).toFixed(1)}`)
+          .join(" ");
+        svg.appendChild(createSvgEl("path", {
+          d: linePath,
+          fill: "none",
+          stroke: "#C96442",
+          "stroke-width": 2.25,
+          "stroke-linejoin": "round",
+          "stroke-linecap": "round"
+        }));
+
+        const guideLine = createSvgEl("line", {
+          x1: 0, y1: pad.top, x2: 0, y2: H - pad.bottom,
+          stroke: "#CFC8BA", "stroke-width": 1, "stroke-dasharray": "3 3",
+          visibility: "hidden"
+        });
+        svg.appendChild(guideLine);
+
+        curve.forEach((pt) => {
+          const cx = xOf(pt.step);
+          const cy = yOf(pt.val_perplexity);
+          const dot = createSvgEl("circle", {
+            cx, cy, r: 3.8,
+            fill: "#C96442", stroke: "#FFFFFF", "stroke-width": 1.5
+          });
+          svg.appendChild(dot);
+
+          const hit = createSvgEl("rect", {
+            x: cx - pw / (curve.length * 2),
+            y: pad.top,
+            width: pw / curve.length,
+            height: ph,
+            fill: "transparent",
+            style: "cursor: crosshair;"
+          });
+
+          hit.addEventListener("mouseenter", () => {
+            dot.setAttribute("r", "5.5");
+            guideLine.setAttribute("x1", String(cx));
+            guideLine.setAttribute("x2", String(cx));
+            guideLine.setAttribute("visibility", "visible");
+
+            tooltip.innerHTML =
+              `<strong>Step ${pt.step}</strong><br>Val PPL: ${pt.val_perplexity.toFixed(2)}<br>Val Loss: ${pt.val_loss.toFixed(4)}`;
+            positionChartTooltip(tooltip, cx, cy, W, H);
+            tooltip.classList.add("is-visible");
+          });
+
+          hit.addEventListener("mouseleave", () => {
+            dot.setAttribute("r", "3.8");
+            guideLine.setAttribute("visibility", "hidden");
+            tooltip.classList.remove("is-visible");
+          });
+
+          svg.appendChild(hit);
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         Render Training & Benchmark Tables
+         --------------------------------------------------------------- */
+      function renderTrainingSection(meta) {
+        const trainingWrap = (meta && meta.training) || FALLBACK_META.training;
+        const tr = trainingWrap.training || FALLBACK_META.training.training;
+        const modelCfg = meta.model_config || trainingWrap.model_config || FALLBACK_META.model_config;
+        const hw = trainingWrap.hardware || { device: "cpu" };
+
+        if (modelCfg && modelCfg.parameters) {
+          els.kpiParams.textContent = formatInt(modelCfg.parameters);
+        }
+        els.kpiLoss.textContent = `${Number(tr.initial_val_loss).toFixed(4)} → ${Number(tr.final_val_loss).toFixed(4)}`;
+        els.kpiPpl.textContent = `${Number(tr.initial_val_perplexity).toFixed(2)} → ${Number(tr.final_val_perplexity).toFixed(2)}`;
+        els.kpiSpeed.textContent = `${Number(tr.tokens_per_sec).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} tok/s`;
+        els.kpiElapsed.textContent = `${String(hw.device || "CPU").toUpperCase()} · ${Number(tr.elapsed_seconds).toFixed(2)}s total`;
+
+        const curve = Array.isArray(tr.curve) && tr.curve.length ? tr.curve : FALLBACK_META.training.training.curve;
+        renderLossChart(curve);
+        renderPplChart(curve);
+      }
+
+      function cleanVariantLabel(name) {
+        return String(name).replace(/\s*\(ADR-\d+\)\s*/g, "");
+      }
+
+      function renderBenchmarksTables(meta) {
+        const ablResults =
+          (meta && meta.ablation && Array.isArray(meta.ablation.results) && meta.ablation.results) ||
+          FALLBACK_META.ablation.results;
+
+        els.ablationTbody.innerHTML = "";
+        ablResults.forEach((row) => {
+          const tr = document.createElement("tr");
+          const isRef = Math.abs(Number(row.delta_ppl_vs_baseline)) < 1e-6;
+          if (isRef) tr.classList.add("is-baseline");
+
+          const delta = Number(row.delta_ppl_vs_baseline);
+          let deltaHtml = `<span class="delta-ref">ref</span>`;
+          if (!isRef) {
+            const sign = delta > 0 ? "+" : "";
+            const cls = delta > 0 ? "delta-pos" : "delta-neg";
+            deltaHtml = `<span class="${cls}">${sign}${delta.toFixed(2)}</span>`;
+          }
+
+          tr.innerHTML = `
+            <td>${cleanVariantLabel(row.variant)}</td>
+            <td class="num">${formatInt(row.params)}</td>
+            <td class="num">${Number(row.val_perplexity).toFixed(2)} PPL</td>
+            <td class="num">${deltaHtml}</td>
+            <td class="num">${Number(row.ms_per_step).toFixed(1)} ms/step</td>
+          `;
+          els.ablationTbody.appendChild(tr);
+        });
+
+        const kvResults =
+          (meta && meta.kv_bench && Array.isArray(meta.kv_bench.results) && meta.kv_bench.results) ||
+          FALLBACK_META.kv_bench.results;
+
+        els.kvTbody.innerHTML = "";
+        kvResults.forEach((row) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><code>L=${row.total_length}</code></td>
+            <td class="num">${Number(row.no_cache_ms).toFixed(2)} ms</td>
+            <td class="num">${Number(row.kv_cache_ms).toFixed(2)} ms</td>
+            <td class="num speedup-cell">${Number(row.speedup).toFixed(2)}x</td>
+            <td class="num">${formatInt(Math.round(row.kv_cache_footprint_kb))} KB</td>
+          `;
+          els.kvTbody.appendChild(tr);
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         Event Wiring
+         --------------------------------------------------------------- */
+      function bindEvents() {
+        // Preset pills
+        els.presetsRow.addEventListener("click", (e) => {
+          const btn = e.target.closest(".preset-pill");
+          if (!btn) return;
+          els.promptInput.value = btn.dataset.prompt || "";
+          syncPresetHighlight();
+          syncCliBar();
+        });
+
+        els.promptInput.addEventListener("input", () => {
+          syncPresetHighlight();
+          syncCliBar();
+        });
+
+        els.promptInput.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            e.preventDefault();
+            runGenerate(false);
+          }
+        });
+
+        // Buttons
+        els.btnGenerate.addEventListener("click", () => runGenerate(false));
+        els.btnRace.addEventListener("click", () => runGenerate(true));
+        els.errorDismiss.addEventListener("click", hideErrorBanner);
+
+        // Reading view segmented control
+        els.viewProse.addEventListener("click", () => setViewMode("prose"));
+        els.viewTokens.addEventListener("click", () => setViewMode("tokens"));
+
+        // Sliders & controls
+        [els.sliderTokens, els.sliderTemp, els.sliderTopK].forEach((el) => {
+          el.addEventListener("input", syncControlReadouts);
+        });
+        els.inputSeed.addEventListener("input", syncCliBar);
+        els.toggleKvCache.addEventListener("change", syncCliBar);
+
+        // Copy CLI button
+        els.btnCopyCli.addEventListener("click", async () => {
+          const cmd = els.cliCommand.textContent || "";
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(cmd);
+            } else {
+              const ta = document.createElement("textarea");
+              ta.value = cmd;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+            }
+            els.btnCopyCli.textContent = "Copied";
+            els.btnCopyCli.classList.add("is-copied");
+            setTimeout(() => {
+              els.btnCopyCli.textContent = "Copy CLI";
+              els.btnCopyCli.classList.remove("is-copied");
+            }, 1500);
+          } catch (_err) {
+            els.btnCopyCli.textContent = "Copy failed";
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         Bootstrap
+         --------------------------------------------------------------- */
+      document.addEventListener("DOMContentLoaded", () => {
+        bindEvents();
+        syncControlReadouts();
+        syncPresetHighlight();
+
+        // 1. Pre-populate reading pane, telemetry, charts, and tables immediately
+        renderGenerationResult(INITIAL_SAMPLE);
+        renderTrainingSection(FALLBACK_META);
+        renderBenchmarksTables(FALLBACK_META);
+
+        // 2. Fetch GET /api/meta cleanly
+        fetchMetadata();
+      });
+    })();
+  </script>
+</body>
+</html>

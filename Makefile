@@ -1,10 +1,12 @@
-.PHONY: install install-gpu test test-all lint format bench-kv train generate ablation eval-mock eval-external eval-live docker-build docker-test clean
+.PHONY: install install-gpu test test-all lint format bench-kv train generate demo ablation eval-mock eval-external eval-live docker-build docker-test clean
 
 VENV_BIN ?= $(shell if [ -d .venv/bin ]; then echo .venv/bin/; fi)
 PYTHON ?= $(VENV_BIN)python3
 PYTEST ?= $(VENV_BIN)pytest
 RUFF ?= $(VENV_BIN)ruff
 MYPY ?= $(VENV_BIN)mypy
+PROMPT ?= Once upon a time, a little
+MAX_NEW_TOKENS ?= 80
 
 install:
 	$(PYTHON) -m pip install --upgrade pip
@@ -36,7 +38,10 @@ train:
 	$(PYTHON) scripts/train_nano.py --steps 600
 
 generate:
-	$(PYTHON) scripts/generate.py --prompt "Once upon a time, a little" --max-new-tokens 80
+	$(PYTHON) scripts/generate.py --prompt "$(PROMPT)" --max-new-tokens $(MAX_NEW_TOKENS)
+
+demo:
+	$(PYTHON) scripts/demo_app.py --port 8050
 
 ablation:
 	$(PYTHON) scripts/run_ablation.py --steps 250

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 478" width="920" height="478" role="img" aria-label="NanoDecoderLM CLI Generation Demo">
+  <rect x="0.5" y="0.5" width="919" height="477" rx="12" fill="#1C1B19" stroke="#36332E"/>
+  <rect x="0.5" y="0.5" width="919" height="42" rx="12" fill="#252320"/>
+  <line x1="1" y1="42" x2="919" y2="42" stroke="#36332E"/>
+  <circle cx="24" cy="21" r="5.5" fill="#E07A57"/>
+  <circle cx="42" cy="21" r="5.5" fill="#D9A94F"/>
+  <circle cx="60" cy="21" r="5.5" fill="#6BBF93"/>
+  <text x="460" y="25" text-anchor="middle" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12" fill="#B5AFA6">nanollm-eval-lab — make generate (NanoDecoderLM 1.97M, CPU KV-Cache)</text>
+  <text x="26" y="70" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#E07A57" xml:space="preserve">$ make generate</text>
+  <text x="26" y="90" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#9C968D" xml:space="preserve">.venv/bin/python3 scripts/generate.py --prompt &quot;Once upon a time, a little&quot; --max-new-tokens 80</text>
+  <text x="26" y="110" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#D9D3C7" xml:space="preserve">Prompt   : Once upon a time, a little</text>
+  <text x="26" y="130" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">Generated: Once upon a time, a little rabbit came to a big tree. She was very excited.</text>
+  <text x="26" y="150" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">           Her mom was very excited and decided to play with her mom.</text>
+  <text x="26" y="170" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">           Lily was scared and said, &quot;The little girl was a big tree so marry. This is</text>
+  <text x="26" y="190" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">           sad that it was too fast. Itâ€™s have to be a great jog. In the fillow press,</text>
+  <text x="26" y="210" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">           but</text>
+  <text x="26" y="230" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#6BBF93" xml:space="preserve">Stats    : 80 new tokens in 450.4 ms (177.6 tok/s, kv_cache=True)</text>
+  <text x="26" y="270" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#E07A57" xml:space="preserve">$ make generate PROMPT=&quot;One day, Lily found a&quot;</text>
+  <text x="26" y="290" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#9C968D" xml:space="preserve">.venv/bin/python3 scripts/generate.py --prompt &quot;One day, Lily found a&quot; --max-new-tokens 80</text>
+  <text x="26" y="310" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#D9D3C7" xml:space="preserve">Prompt   : One day, Lily found a</text>
+  <text x="26" y="330" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">Generated: One day, Lily found a big house with a big, but the light was very tight. She</text>
+  <text x="26" y="350" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">           was very excited that she was like a little tree with her friends. She</text>
+  <text x="26" y="370" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">           couldn&#x27;t play with her own toy.</text>
+  <text x="26" y="390" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">           The little girl was a very happy boy for him. She saw a big, little bird, in a</text>
+  <text x="26" y="410" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#F3EFE6" xml:space="preserve">           big silly, and the little girl said, &quot;Hi, mom. But I</text>
+  <text x="26" y="430" font-family="IBM Plex Mono, JetBrains Mono, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#6BBF93" xml:space="preserve">Stats    : 80 new tokens in 210.0 ms (381.0 tok/s, kv_cache=True)</text>
+</svg>
